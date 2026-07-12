@@ -1,0 +1,2786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CroProTech — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f8f5;
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+      background: #f5f8f5;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: #ffffff;
+      border-right: 1px solid #e2ebe2;
+      padding: 28px 20px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-icon-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1f6e3b, #0f4f26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .brand-text h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #1a5a31;
+      letter-spacing: -.3px;
+    }
+
+    .tagline {
+      font-size: 11.5px;
+      color: #5f7a66;
+      margin: 2px 0 24px 0;
+      padding-left: 2px;
+    }
+
+    .sidebar hr {
+      border: none;
+      border-top: 1px solid #e2ebe2;
+      margin: 0 0 18px 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #2d4a34;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+      cursor: pointer;
+    }
+
+    .nav-item i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+      color: #5f7a66;
+    }
+
+    .nav-item:hover {
+      background: #eef4ee;
+    }
+
+    .nav-item.active {
+      background: #1f6e3b;
+      color: #fff;
+    }
+
+    .nav-item.active i {
+      color: #fff;
+    }
+
+    .nav-item.hidden-role {
+      display: none !important;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 32px 18px 32px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .page-title h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a2e1f;
+    }
+
+    .page-title p {
+      font-size: 13.5px;
+      color: #5f7a66;
+      margin-top: 4px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #2d4a34;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .pill i {
+      color: #5f7a66;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #1a6e3b;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #1f6e3b;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .3;
+      }
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 30px;
+      padding: 4px 12px 4px 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      font-size: 13px;
+      font-weight: 600;
+      color: #2d4a34;
+    }
+
+    .user-badge .avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #1a6e3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .hamburger {
+      display: none;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #2d4a34;
+    }
+
+    .content {
+      padding: 0 32px 40px 32px;
+      flex: 1;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .wcard {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wcard-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wcard-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .wcard-title {
+      font-size: 12.5px;
+      color: #2d4a34;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .wcard-sub {
+      font-size: 10.5px;
+      color: #5f7a66;
+    }
+
+    .wcard-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #1a2e1f;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .wcard-value .unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: #5f7a66;
+    }
+
+    .wcard-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tag-orange {
+      color: #c2410c;
+    }
+
+    .tag-green {
+      color: #1f6e3b;
+    }
+
+    .tag-red {
+      color: #b91c1c;
+    }
+
+    .tag-amber {
+      color: #b45309;
+    }
+
+    .ic-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .ic-cyan {
+      background: #cffafe;
+      color: #0891b2;
+    }
+
+    .ic-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .ic-skyblue {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .ic-emerald {
+      background: #dcfce7;
+      color: #1f6e3b;
+    }
+
+    .ic-indigo {
+      background: #e0e7ff;
+      color: #4f46e5;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr .9fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1a5a31;
+      letter-spacing: .5px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .status-body {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .status-shield {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #dcfce7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #1f6e3b;
+      flex-shrink: 0;
+    }
+
+    .status-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .status-line .label {
+      color: #5f7a66;
+      min-width: 110px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .rec-list {
+      margin-top: 2px;
+      padding-left: 18px;
+      color: #2d4a34;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .status-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2ebe2;
+      font-size: 12.5px;
+      color: #5f7a66;
+    }
+
+    .status-footer b {
+      color: #1a2e1f;
+    }
+
+    .status-footer .amber {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .stability-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .stability-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .stability-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2d4a34;
+    }
+
+    .stability-left i {
+      width: 16px;
+      color: #5f7a66;
+    }
+
+    .stability-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .trend-down {
+      color: #b91c1c;
+    }
+
+    .trend-up {
+      color: #b91c1c;
+    }
+
+    .trend-flat {
+      color: #5f7a66;
+    }
+
+    .risk-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-ring {
+      position: relative;
+      width: 130px;
+      height: 130px;
+    }
+
+    .risk-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .risk-center .num {
+      font-size: 30px;
+      font-weight: 800;
+      color: #1a2e1f;
+    }
+
+    .risk-center .lbl {
+      font-size: 11px;
+      color: #5f7a66;
+    }
+
+    .risk-tag {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 8px;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .risk-tag.risk-critical {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .risk-tag.risk-low {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1a5a31;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .section-head a {
+      font-size: 13px;
+      color: #1f6e3b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .trend-card {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 16px 16px 8px 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .trend-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .trend-card canvas {
+      max-height: 130px;
+    }
+
+    .c-red {
+      color: #b91c1c;
+    }
+
+    .c-blue {
+      color: #1d4ed8;
+    }
+
+    .c-green {
+      color: #1f6e3b;
+    }
+
+    .c-purple {
+      color: #7c3aed;
+    }
+
+    .table-panel {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f3f8f3;
+      border: 1px solid #dce6dc;
+      border-radius: 9px;
+      padding: 9px 14px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-box i {
+      color: #5f7a66;
+      font-size: 13px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      width: 100%;
+      color: #1a2e1f;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid #dce6dc;
+      background: #fff;
+      color: #2d4a34;
+      transition: all .15s;
+    }
+
+    .btn:hover {
+      background: #eef4ee;
+    }
+
+    .btn-primary {
+      background: #1f6e3b;
+      border-color: #1f6e3b;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #16562e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: #dcfce7;
+    }
+
+    th {
+      text-align: left;
+      padding: 13px 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1a3d24;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 20px;
+      font-size: 13.5px;
+      color: #1a2e1f;
+      border-top: 1px solid #e2ebe2;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f3f8f3;
+    }
+
+    .status-chip {
+      padding: 4px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .chip-good {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .chip-warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .chip-crit {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .chip-normal {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .chip-system {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pg-info {
+      font-size: 13px;
+      color: #5f7a66;
+    }
+
+    .pg-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pg-btn {
+      min-width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid #dce6dc;
+      background: #fff;
+      color: #2d4a34;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pg-btn.active {
+      background: #1f6e3b;
+      border-color: #1f6e3b;
+      color: #fff;
+    }
+
+    .pg-btn:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+    }
+
+    .rows-select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #5f7a66;
+    }
+
+    .rows-select select {
+      border: 1px solid #dce6dc;
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a6e3b;
+      background: #dcfce7;
+      margin-right: 10px;
+    }
+
+    .contact-name {
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle {
+      width: 38px;
+      height: 21px;
+      border-radius: 20px;
+      background: #d1d9d1;
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      border: none;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .15s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    }
+
+    .toggle.on {
+      background: #1f6e3b;
+    }
+
+    .toggle.on::after {
+      left: 19px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #dce6dc;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #4b5e4f;
+      margin-right: 6px;
+      font-size: 12.5px;
+    }
+
+    .icon-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .icon-btn:hover {
+      background: #eef4ee;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .35);
+      z-index: 99;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 36px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a2e1f;
+      margin-bottom: 6px;
+    }
+
+    .modal .sub {
+      color: #5f7a66;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .modal .form-group {
+      margin-bottom: 16px;
+    }
+
+    .modal .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: #1f3a27;
+      margin-bottom: 4px;
+    }
+
+    .modal .form-group input,
+    .modal .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #dce6dc;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      background: #f3f8f3;
+      transition: 0.2s;
+    }
+
+    .modal .form-group input:focus,
+    .modal .form-group select:focus {
+      outline: none;
+      border-color: #1f6e3b;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(31, 110, 59, 0.1);
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      justify-content: flex-end;
+    }
+
+    .modal .modal-actions .btn {
+      padding: 10px 24px;
+    }
+
+    .modal .modal-actions .btn-secondary {
+      background: #eef4ee;
+      border-color: #dce6dc;
+    }
+
+    .modal .modal-actions .btn-secondary:hover {
+      background: #e2ebe2;
+    }
+
+    @media (max-width:1200px) {
+      .cards-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .trend-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .status-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .status-row .panel:nth-child(3) {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width:860px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .cards-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .trend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row .panel:nth-child(3) {
+        grid-column: span 1;
+      }
+
+      .content {
+        padding: 0 16px 32px 16px;
+      }
+
+      .topbar {
+        padding: 20px 16px 14px 16px;
+      }
+
+      table {
+        min-width: 760px;
+      }
+
+      .table-panel {
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width:480px) {
+      .cards-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* ============================================================
+       ENHANCED POLISH — depth, motion, feedback
+       ============================================================ */
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c3d4c5;
+      border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a9c0ac;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #c3d4c5 transparent;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid #1f6e3b;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    body {
+      background: #f2f7f2;
+    }
+
+    .sidebar {
+      box-shadow: 1px 0 0 rgba(0, 0, 0, .02);
+    }
+
+    .brand-icon-sm {
+      box-shadow: 0 4px 12px rgba(15, 79, 38, .35);
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: #1f6e3b;
+      border-radius: 0 4px 4px 0;
+      transition: height .18s ease;
+    }
+
+    .nav-item.active::before {
+      height: 22px;
+    }
+
+    .nav-item:not(.active):active {
+      transform: scale(.98);
+    }
+
+    .live-dot {
+      box-shadow: 0 0 0 0 rgba(31, 110, 59, .5);
+      animation: pulse 1.6s infinite, ringpulse 1.6s infinite;
+    }
+
+    @keyframes ringpulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(31, 110, 59, .35);
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px rgba(31, 110, 59, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(31, 110, 59, 0);
+      }
+    }
+
+    .wcard {
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .wcard:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 60, 30, .10);
+      border-color: #c7dbc9;
+    }
+
+    .wcard-icon {
+      transition: transform .25s ease;
+    }
+
+    .wcard:hover .wcard-icon {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    @keyframes valueFlash {
+      0% {
+        color: #1f6e3b;
+      }
+
+      100% {
+        color: #1a2e1f;
+      }
+    }
+
+    .wcard-value.flash-update {
+      animation: valueFlash .9s ease-out;
+    }
+
+    .wcard-value.flash-update::after {
+      content: '';
+    }
+
+    .panel,
+    .trend-card,
+    .table-panel {
+      transition: box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .panel:hover,
+    .trend-card:hover {
+      box-shadow: 0 8px 20px rgba(15, 60, 30, .08);
+    }
+
+    .btn,
+    .icon-btn,
+    .pg-btn,
+    .toggle,
+    .role-toggle-inline {
+      transition: background .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+    }
+
+    .btn:active,
+    .icon-btn:active,
+    .pg-btn:active {
+      transform: scale(.96);
+    }
+
+    .btn-primary {
+      box-shadow: 0 3px 10px rgba(31, 110, 59, .28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 5px 14px rgba(31, 110, 59, .35);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #991414;
+    }
+
+    .toggle:hover {
+      box-shadow: 0 0 0 4px rgba(31, 110, 59, .10);
+    }
+
+    tbody tr {
+      transition: background .12s ease;
+      animation: rowIn .3s ease;
+    }
+
+    @keyframes rowIn {
+      from {
+        opacity: 0;
+        transform: translateY(-2px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .status-chip {
+      transition: transform .15s ease;
+    }
+
+    tbody tr:hover .status-chip {
+      transform: scale(1.05);
+    }
+
+    .page {
+      animation: pageIn .28s ease;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .search-box {
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: #1f6e3b;
+      box-shadow: 0 0 0 3px rgba(31, 110, 59, .10);
+      background: #fff;
+    }
+
+    .risk-ring canvas {
+      transition: transform .3s ease;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #16301f;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      font-size: 13.5px;
+      animation: toastIn .28s ease;
+    }
+
+    .toast.leaving {
+      animation: toastOut .22s ease forwards;
+    }
+
+    .toast .toast-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .toast.success .toast-icon {
+      background: #1f6e3b;
+    }
+
+    .toast.error .toast-icon {
+      background: #b91c1c;
+    }
+
+    .toast.info .toast-icon {
+      background: #2563eb;
+    }
+
+    .toast .toast-body {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .toast .toast-body strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .toast .toast-close {
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toast .toast-close:hover {
+      color: #fff;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    /* Confirm dialog */
+    .confirm-modal {
+      text-align: center;
+      max-width: 380px;
+    }
+
+    .confirm-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .confirm-modal h3 {
+      text-align: center;
+    }
+
+    .confirm-modal .sub {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .confirm-modal .modal-actions {
+      justify-content: center;
+    }
+
+    /* Responsive refinements */
+    @media (max-width: 1200px) {
+      .cards-row {
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 960px) and (min-width: 861px) {
+      .topbar-right .pill:nth-child(2) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .modal {
+        padding: 26px 22px;
+      }
+
+      .topbar-right {
+        gap: 10px;
+      }
+
+      .user-badge span:not(.avatar-sm) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-right .pill {
+        padding: 8px 10px;
+      }
+
+      .topbar-right .pill span {
+        display: none;
+      }
+
+      .live-badge span:not(.live-dot) {
+        display: none;
+      }
+
+      .live-badge,
+      .pill {
+        padding: 8px;
+      }
+
+      .page-title h2 {
+        font-size: 21px;
+      }
+
+      .status-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .status-line {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .status-line .label {
+        min-width: 0;
+      }
+
+      .table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      .toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .cards-row {
+        grid-template-columns: 1fr;
+      }
+
+      .modal {
+        padding: 22px 16px;
+      }
+
+      .modal-actions {
+        flex-direction: column-reverse;
+      }
+
+      .modal-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app" id="appContainer">
+    <div class="overlay" id="overlay"></div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon-sm"><i class="fa-solid fa-seedling"></i></div>
+        <div class="brand-text">
+          <h1>CroProTech</h1>
+        </div>
+      </div>
+      <div class="tagline">Smart Weather. Safe Harvest.</div>
+      <hr>
+      <ul class="nav-list">
+        <li><a class="nav-item active" data-page="dashboard"><i class="fa-solid fa-table-cells"></i> Dashboard</a></li>
+        <li><a class="nav-item" data-page="live-weather"><i class="fa-solid fa-cloud-sun"></i> Live Weather</a></li>
+        <li><a class="nav-item" data-page="alerts"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+        <li><a class="nav-item" data-page="contact" id="contactNavItem"><i class="fa-solid fa-address-book"></i> Contact
+            Management</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <hr>
+        <a class="nav-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+          <div class="page-title">
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Real-time drying field overview</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="user-badge">
+            <span class="avatar-sm" id="userAvatar">FD</span>
+            <span id="userDisplayName">Farmer</span>
+          </div>
+          <div class="pill"><i class="fa-regular fa-calendar"></i> <span id="dateNow">July 12, 2026</span></div>
+          <div class="pill"><i class="fa-regular fa-clock"></i> <span id="timeNow">02:35 PM</span></div>
+          <div class="live-badge"><span class="live-dot"></span> Live</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="cards-row" id="cardsRowDashboard"></div>
+          <div class="status-row">
+            <div class="panel">
+              <div class="panel-title">System Status</div>
+              <div class="status-body">
+                <div class="status-shield"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="status-rows">
+                  <div class="status-line"><span class="label">Current Mode:</span><span class="badge badge-red"
+                      id="currentModeBadge">Drying Mode</span></div>
+                  <div class="status-line"><span class="label">Weather Status:</span><span class="badge badge-amber"
+                      id="weatherStatusBadge">Early Warning <i class="fa-solid fa-triangle-exclamation"
+                        style="font-size:10px;"></i></span></div>
+                  <div class="status-line" style="align-items:flex-start;"><span class="label">Recommendation:</span>
+                    <ul class="rec-list" id="recommendationList">
+                      <li>Cover crops immediately.</li>
+                      <li>Prepare for possible rainfall.</li>
+                      <li>Activate Standby Mode after responding.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="status-footer"><b>Last Alert:</b> <span class="amber" id="lastAlertTime">2:15 PM (Early
+                  Warning)</span></div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">Weather Stability Analysis</div>
+              <div class="stability-grid" id="stabilityGrid">
+                <div class="stability-item">
+                  <div class="stability-left"><i class="fa-solid fa-gauge"></i> Atmospheric Pressure</div>
+                  <div class="stability-right trend-down" id="pressureTrend"><i class="fa-solid fa-arrow-down"></i>
+                    Falling</div>
+                </div>
+                <div class="stability-item">
+                  <div class="stability-left"><i class="fa-solid fa-droplet"></i> Humidity</div>
+                  <div class="stability-right trend-up" id="humidityTrend"><i class="fa-solid fa-arrow-up"></i> Rising
+                  </div>
+                </div>
+                <div class="stability-item">
+                  <div class="stability-left"><i class="fa-solid fa-wind"></i> Wind Speed</div>
+                  <div class="stability-right trend-up" id="windTrend"><i class="fa-solid fa-arrow-up"></i> Increasing
+                  </div>
+                </div>
+                <div class="stability-item">
+                  <div class="stability-left"><i class="fa-solid fa-compass"></i> Wind Direction</div>
+                  <div class="stability-right trend-flat" id="directionTrend"><i class="fa-solid fa-rotate"></i> Changed
+                  </div>
+                </div>
+                <div class="stability-item">
+                  <div class="stability-left"><i class="fa-solid fa-temperature-half"></i> Temperature</div>
+                  <div class="stability-right trend-flat" id="tempTrend">— Stable</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-title" style="text-align:center;">Weather Risk</div>
+              <div class="risk-wrap">
+                <div class="risk-ring"><canvas id="riskChart"></canvas>
+                  <div class="risk-center"><span class="num" id="riskValue">4<span
+                        style="font-size:16px;color:#5f7a66;">/5</span></span><span class="lbl">Indicators</span></div>
+                </div>
+                <div class="risk-tag" id="riskTag">High Risk</div>
+              </div>
+            </div>
+          </div>
+          <div class="section-head">
+            <h3>Current Weather Summary</h3><a id="viewAllTrends">View All <i class="fa-solid fa-chevron-right"
+                style="font-size:11px;"></i></a>
+          </div>
+          <div class="trend-grid">
+            <div class="trend-card">
+              <h4 class="c-red">Temperature Trend (°C)</h4><canvas id="dashTemp"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-blue">Humidity Trend (%)</h4><canvas id="dashHum"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-green">Wind Speed Trend (km/h)</h4><canvas id="dashWind"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-purple">Pressure Trend (hPa)</h4><canvas id="dashPressure"></canvas>
+            </div>
+          </div>
+          <div class="section-head">
+            <h3>Alerts Preview</h3><a data-goto="alerts">View All Alerts <i class="fa-solid fa-chevron-right"
+                style="font-size:11px;"></i></a>
+          </div>
+          <div class="table-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Alert Type</th>
+                  <th>Severity</th>
+                  <th>Message / Description</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardAlertsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LIVE WEATHER -->
+        <section class="page" id="page-live-weather">
+          <div class="cards-row" id="cardsRowLive"></div>
+          <div class="trend-grid">
+            <div class="trend-card">
+              <h4 class="c-red">Temperature Trend (°C)</h4><canvas id="liveTemp"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-blue">Humidity Trend (%)</h4><canvas id="liveHum"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-green">Wind Speed Trend (km/h)</h4><canvas id="liveWind"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-purple">Pressure Trend (hPa)</h4><canvas id="livePressure"></canvas>
+            </div>
+          </div>
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="liveSearch"
+                  placeholder="Search records..."></div>
+              <button class="btn" id="exportCsvBtn"><i class="fa-solid fa-download"></i> Export CSV</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Wind Speed (km/h)</th>
+                  <th>Wind Direction</th>
+                  <th>Temperature (°C)</th>
+                  <th>Humidity (%)</th>
+                  <th>Pressure (hPa)</th>
+                  <th>Rainfall (mm)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="liveWeatherBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info" id="livePgInfo">Showing 1 to 8 of 120 records</div>
+              <div class="pg-controls" id="livePgControls"></div>
+              <div class="rows-select">Rows per page: <select id="rowsPerPage">
+                  <option>8</option>
+                  <option selected>10</option>
+                  <option>20</option>
+                  <option>50</option>
+                </select></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALERTS -->
+        <section class="page" id="page-alerts">
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box" style="max-width:100%;"><i class="fa-solid fa-magnifying-glass"></i><input
+                  type="text" id="alertsSearch" placeholder="Search alerts..."></div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Alert Type</th>
+                  <th>Severity</th>
+                  <th>Message / Description</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info">Showing <span id="alertsCount">5</span> of 5 alerts</div>
+              <div class="pg-controls">
+                <button class="pg-btn"><i class="fa-solid fa-angles-left"></i></button>
+                <button class="pg-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="pg-btn active">1</button>
+                <button class="pg-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="pg-btn"><i class="fa-solid fa-angles-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="page" id="page-contact">
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box" style="max-width:420px;"><i class="fa-solid fa-magnifying-glass"></i><input
+                  type="text" id="contactSearch" placeholder="Search contacts by name or phone number..."></div>
+              <div style="display:flex;gap:10px;">
+                <button class="btn" id="importContactsBtn"><i class="fa-solid fa-file-import"></i> Import
+                  Contacts</button>
+                <button class="btn btn-primary" id="addContactBtn"><i class="fa-solid fa-plus"></i> Add New
+                  Contact</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Phone Number</th>
+                  <th>Role</th>
+                  <th>SMS Alerts</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info">Showing 1 to 8 of 8 contacts</div>
+              <div class="pg-controls">
+                <button class="pg-btn"><i class="fa-solid fa-angles-left"></i></button>
+                <button class="pg-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                <button class="pg-btn active">1</button>
+                <button class="pg-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="pg-btn"><i class="fa-solid fa-angles-right"></i></button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="contactModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add New Contact</h3>
+      <p class="sub" id="modalSub">Fill in the details below.</p>
+      <form id="contactForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="contactName">Full Name</label>
+          <input type="text" id="contactName" placeholder="e.g. Juan Dela Cruz" required>
+        </div>
+        <div class="form-group">
+          <label for="contactPhone">Phone Number</label>
+          <input type="text" id="contactPhone" placeholder="e.g. +63 912 345 6789" required>
+        </div>
+        <div class="form-group">
+          <label for="contactRole">Role</label>
+          <select id="contactRole">
+            <option value="Farm Manager">Farm Manager</option>
+            <option value="Worker">Worker</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:12px;">
+          <label style="margin:0;">SMS Alerts</label>
+          <input type="checkbox" id="contactSms" checked style="width:18px; height:18px;">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSaveBtn">Save Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- CUSTOM CONFIRM DIALOG -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p class="sub" id="confirmMessage">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       ROLE CHECK & UI INIT
+       ============================================================ */
+    const storedRole = sessionStorage.getItem('croprotech_role') || 'farmer';
+    const isManager = storedRole === 'manager';
+
+    const displayName = isManager ? 'Manager' : 'Farmer';
+    document.getElementById('userDisplayName').textContent = displayName;
+    document.getElementById('userAvatar').textContent = displayName.slice(0, 2).toUpperCase();
+
+    const contactNav = document.getElementById('contactNavItem');
+    if (!isManager) {
+      contactNav.classList.add('hidden-role');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      sessionStorage.removeItem('croprotech_role');
+      window.location.href = 'index.html';
+    });
+
+    /* ============================================================
+       TOAST NOTIFICATIONS & CUSTOM CONFIRM (replaces alert/confirm)
+       ============================================================ */
+    function showToast(message, type = 'success', title = '') {
+      const iconMap = { success: 'fa-check', error: 'fa-xmark', info: 'fa-circle-info' };
+      const titleMap = { success: title || 'Success', error: title || 'Error', info: title || 'Notice' };
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <div class="toast-icon"><i class="fa-solid ${iconMap[type] || iconMap.info}"></i></div>
+        <div class="toast-body"><strong>${titleMap[type] || ''}</strong>${message}</div>
+        <div class="toast-close"><i class="fa-solid fa-xmark"></i></div>
+      `;
+      container.appendChild(toast);
+      const remove = () => {
+        toast.classList.add('leaving');
+        setTimeout(() => toast.remove(), 220);
+      };
+      toast.querySelector('.toast-close').addEventListener('click', remove);
+      setTimeout(remove, 3600);
+    }
+
+    let confirmCallback = null;
+    function showConfirm(message, onConfirm, opts = {}) {
+      document.getElementById('confirmTitle').textContent = opts.title || 'Are you sure?';
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmOkBtn').textContent = opts.okText || 'Delete';
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmCallback = null;
+    });
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('active');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById('confirmModal').classList.remove('active');
+        confirmCallback = null;
+      }
+    });
+
+    /* ============================================================
+       DATA
+       ============================================================ */
+    const weatherCardsData = [
+      {
+        icon: 'fa-cloud-showers-heavy', ic: 'ic-blue', title: 'Rain Probability', sub: 'Next 3 Hours (API)', value: '68',
+        unit: '%', tag: 'High Chance', tagClass: 'tag-orange'
+      },
+      {
+        icon: 'fa-wind', ic: 'ic-cyan', title: 'Wind Speed & Direction', sub: '', value: '12', unit: 'km/h  NE', tag: '',
+        tagClass: ''
+      },
+      {
+        icon: 'fa-temperature-three-quarters', ic: 'ic-red', title: 'Temperature', sub: '', value: '31.2', unit: '°C',
+        tag: '', tagClass: ''
+      },
+      { icon: 'fa-droplet', ic: 'ic-skyblue', title: 'Humidity', sub: '', value: '71', unit: '%', tag: '', tagClass: '' },
+      {
+        icon: 'fa-gauge-high', ic: 'ic-emerald', title: 'Atmospheric Pressure', sub: '', value: '1007.4', unit: 'hPa',
+        tag: '', tagClass: ''
+      },
+      {
+        icon: 'fa-cloud-rain', ic: 'ic-indigo', title: 'Rain Gauge', sub: 'Rainfall', value: '0.0', unit: 'mm', tag: 'Today',
+        tagClass: 'tag-green'
+      },
+    ];
+
+    const alertMessages = [
+      { msg: 'Rapid humidity increase detected.', action: 'Cover crops immediately.' },
+      { msg: 'Rainfall detected at weather station.', action: 'Stop drying immediately.' },
+      { msg: 'Weather conditions are favorable.', action: 'Continue drying.' },
+      { msg: 'System switched to Drying Mode.', action: 'Monitor conditions.' },
+      { msg: 'System switched to Standby Mode.', action: 'System is monitoring.' },
+      { msg: 'Wind speed exceeding safe threshold.', action: 'Secure drying equipment.' },
+      { msg: 'Temperature dropping rapidly.', action: 'Activate heating systems.' },
+      { msg: 'High humidity alert.', action: 'Increase ventilation.' },
+    ];
+
+    let alertsData = [
+      {
+        time: '2:15 PM', icon: '⚠️', type: 'Early Warning', sev: 'Warning', sevClass: 'chip-warn',
+        msg: 'Rapid humidity increase detected.', action: 'Cover crops immediately.'
+      },
+      {
+        time: '1:08 PM', icon: '🌧️', type: 'Rain Detected', sev: 'Critical', sevClass: 'chip-crit',
+        msg: 'Rainfall detected at weather station.', action: 'Stop drying immediately.'
+      },
+      {
+        time: '10:45 AM', icon: '☀️', type: 'Good Weather', sev: 'Normal', sevClass: 'chip-normal',
+        msg: 'Weather conditions are favorable.', action: 'Continue drying.'
+      },
+      {
+        time: '9:00 AM', icon: '🌤️', type: 'Drying Mode Activated', sev: 'System', sevClass: 'chip-system',
+        msg: 'System switched to Drying Mode.', action: 'Monitor conditions.'
+      },
+      {
+        time: '7:30 AM', icon: '🕖', type: 'Standby Mode Activated', sev: 'System', sevClass: 'chip-system',
+        msg: 'System switched to Standby Mode.', action: 'System is monitoring.'
+      },
+    ];
+
+    let contactsData = [
+      { name: 'Juan Dela Cruz', phone: '+63 912 345 6789', role: 'Farm Manager', sms: true },
+      { name: 'Maria Santos', phone: '+63 923 456 7890', role: 'Farm Manager', sms: true },
+      { name: 'Ana Rodriguez', phone: '+63 915 678 9012', role: 'Worker', sms: true },
+      { name: 'Ramon Pasion', phone: '+63 917 890 1234', role: 'Worker', sms: true },
+      { name: 'Luis Bautista', phone: '+63 918 234 5678', role: 'Worker', sms: true },
+      { name: 'Cris Torres', phone: '+63 919 345 6780', role: 'Worker', sms: true },
+      { name: 'Pedro Navarro', phone: '+63 921 456 7891', role: 'Worker', sms: false },
+      { name: 'Mark Gomez', phone: '+63 922 567 8901', role: 'Worker', sms: true },
+    ];
+
+    let editingContactIndex = -1;
+
+    function generateLiveRecords() {
+      const records = [];
+      let baseMinutes = 14 * 60 + 35;
+      let temp = 31.2,
+        hum = 71,
+        wind = 12.0,
+        pres = 1007.4;
+      const dirs = ['NE', 'N', 'NW', 'W', 'SW', 'S', 'SE', 'E'];
+      for (let i = 0; i < 120; i++) {
+        const mins = baseMinutes - i * 5;
+        let m = mins;
+        while (m < 0) { m += 24 * 60; }
+        const hh24 = Math.floor(m / 60) % 24;
+        const mm = m % 60;
+        const ampm = hh24 >= 12 ? 'PM' : 'AM';
+        let hh12 = hh24 % 12;
+        if (hh12 === 0) hh12 = 12;
+        const timeStr = `${String(hh12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}`;
+        const drift = i * 0.06;
+        const t = (temp - drift * 0.15 + Math.sin(i * 0.5) * 0.6).toFixed(1);
+        const h = Math.max(30, Math.min(95, Math.round(hum - drift * 0.5 + Math.cos(i * 0.4) * 3)));
+        const w = Math.max(0, (wind - drift * 0.1 + Math.sin(i * 0.3) * 1.5)).toFixed(1);
+        const p = (pres + drift * 0.05 + Math.cos(i * 0.2) * 0.5).toFixed(1);
+        const dir = dirs[Math.floor(Math.abs(Math.sin(i)) * 8) % dirs.length];
+        const deg = Math.floor(Math.abs(Math.sin(i * 1.3)) * 359);
+        const rain = (i % 17 === 0 && i > 0) ? (Math.random() * 2).toFixed(1) : '0.0';
+        let status = 'GOOD',
+          chip = 'chip-good';
+        if (parseFloat(rain) > 0) {
+          status = 'RAIN';
+          chip = 'chip-crit';
+        } else if (i === 0) {
+          status = 'EARLY WARNING';
+          chip = 'chip-warn';
+        }
+        records.push({
+          time: timeStr, wind: w, dir: `${dir} (${deg}°)`, temp: t, hum: h, pres: p, rain: rain,
+          status: status, chip: chip
+        });
+      }
+      const exact = [
+        {
+          time: '02:35 PM', wind: '12.0', dir: 'NE (45°)', temp: '31.2', hum: 71, pres: '1007.4', rain: '0.0',
+          status: 'EARLY WARNING', chip: 'chip-warn'
+        },
+        {
+          time: '02:30 PM', wind: '10.5', dir: 'NE (40°)', temp: '30.8', hum: 69, pres: '1008.3', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:25 PM', wind: '8.3', dir: 'NE (35°)', temp: '30.6', hum: 65, pres: '1009.1', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:20 PM', wind: '6.7', dir: 'N (10°)', temp: '30.3', hum: 63, pres: '1009.8', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:15 PM', wind: '7.2', dir: 'N (5°)', temp: '30.1', hum: 60, pres: '1010.2', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:10 PM', wind: '5.8', dir: 'N (2°)', temp: '29.9', hum: 58, pres: '1010.5', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:05 PM', wind: '6.1', dir: 'NW (330°)', temp: '29.7', hum: 56, pres: '1011.1', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+        {
+          time: '02:00 PM', wind: '5.3', dir: 'NW (325°)', temp: '29.5', hum: 55, pres: '1011.6', rain: '0.0',
+          status: 'GOOD', chip: 'chip-good'
+        },
+      ];
+      for (let i = 0; i < 8; i++) records[i] = exact[i];
+      return records;
+    }
+    let liveRecords = generateLiveRecords();
+
+    /* ============================================================
+       RENDER FUNCTIONS
+       ============================================================ */
+    function renderCards(containerId) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = weatherCardsData.map(c => `
+      <div class="wcard">
+        <div class="wcard-head"><div class="wcard-icon ${c.ic}"><i class="fa-solid ${c.icon}"></i></div><div><div class="wcard-title">${c.title}</div>${c.sub ? `<div class="wcard-sub">${c.sub}</div>` : ''}</div></div>
+        <div class="wcard-value" data-card-type="${c.title.toLowerCase().replace(/ /g, '_')}">${c.value}<span class="unit">${c.unit}</span></div>
+        ${c.tag ? `<div class="wcard-tag ${c.tagClass}">${c.tag} ${c.title.includes('Rain Probability') ? '<i class="fa-solid fa-arrow-trend-up" style="font-size:10px;"></i>' : ''}</div>` : ''}
+      </div>
+    `).join('');
+    }
+    renderCards('cardsRowDashboard');
+    renderCards('cardsRowLive');
+
+    function alertsRowHtml(a) {
+      return `<tr><td>${a.time}</td><td>${a.icon} ${a.type}</td><td><span class="status-chip ${a.sevClass}">${a.sev}</span></td><td>${a.msg}</td><td>${a.action}</td></tr>`;
+    }
+
+    function renderAlerts() {
+      document.getElementById('dashboardAlertsBody').innerHTML = alertsData.slice(0, 5).map(alertsRowHtml).join('');
+      document.getElementById('alertsBody').innerHTML = alertsData.map(alertsRowHtml).join('');
+    }
+    renderAlerts();
+
+    document.getElementById('alertsSearch').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = alertsData.filter(a => (a.type + a.msg + a.action + a.sev).toLowerCase().includes(q));
+      document.getElementById('alertsBody').innerHTML = filtered.map(alertsRowHtml).join('') ||
+        `<tr><td colspan="5" style="text-align:center;color:#5f7a66;">No matching alerts found.</td></tr>`;
+      document.getElementById('alertsCount').textContent = filtered.length;
+    });
+
+    function initials(name) { return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase(); }
+
+    function renderContacts(list) {
+      document.getElementById('contactsBody').innerHTML = list.map((c, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td class="contact-name"><span class="avatar">${initials(c.name)}</span>${c.name}</td>
+        <td>${c.phone}</td>
+        <td>${c.role}</td>
+        <td><button class="toggle ${c.sms ? 'on' : ''}" data-index="${i}" onclick="toggleSms(${i})"></button></td>
+        <td>
+          <button class="icon-btn" onclick="editContact(${i})"><i class="fa-solid fa-pen"></i></button>
+          <button class="icon-btn danger" onclick="deleteContact(${i})"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+    }
+    renderContacts(contactsData);
+
+    document.getElementById('contactSearch').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(q));
+      renderContacts(filtered);
+    });
+
+    window.toggleSms = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) :
+        contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        contactsData[actualIndex].sms = !contactsData[actualIndex].sms;
+        renderContacts(filtered);
+        const c = contactsData[actualIndex];
+        showToast(`SMS alerts ${c.sms ? 'enabled' : 'disabled'} for ${c.name}.`, 'info', 'SMS Alerts');
+      }
+    };
+
+    window.deleteContact = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) :
+        contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        const name = contactsData[actualIndex].name;
+        showConfirm(`This will remove "${name}" from your alert contacts.`, () => {
+          contactsData.splice(actualIndex, 1);
+          const newFiltered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(
+            searchTerm)) : contactsData;
+          renderContacts(newFiltered);
+          showToast(`${name} was removed from contacts.`, 'success', 'Contact deleted');
+        }, { title: 'Delete contact?', okText: 'Delete' });
+      }
+    };
+
+    window.editContact = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) :
+        contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        editingContactIndex = actualIndex;
+        const contact = contactsData[actualIndex];
+        document.getElementById('modalTitle').textContent = 'Edit Contact';
+        document.getElementById('modalSub').textContent = 'Update the contact details below.';
+        document.getElementById('contactName').value = contact.name;
+        document.getElementById('contactPhone').value = contact.phone;
+        document.getElementById('contactRole').value = contact.role;
+        document.getElementById('contactSms').checked = contact.sms;
+        document.getElementById('contactModal').classList.add('active');
+      }
+    };
+
+    document.getElementById('importContactsBtn').addEventListener('click', () => {
+      const sampleNames = ['Rosa Villanueva', 'Danilo Cruz', 'Ella Marquez', 'Bianca Reyes'];
+      const name = sampleNames[Math.floor(Math.random() * sampleNames.length)] + ' (Imported)';
+      const newContact = {
+        name: name,
+        phone: `+63 9${Math.floor(10000000 + Math.random() * 89999999)}`,
+        role: 'Worker',
+        sms: true
+      };
+      contactsData.push(newContact);
+      renderContacts(contactsData);
+      showToast(`${name} was added from your device contacts.`, 'success', 'Contact imported');
+    });
+
+    document.getElementById('addContactBtn').addEventListener('click', () => {
+      editingContactIndex = -1;
+      document.getElementById('modalTitle').textContent = 'Add New Contact';
+      document.getElementById('modalSub').textContent = 'Fill in the details below.';
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactPhone').value = '';
+      document.getElementById('contactRole').value = 'Worker';
+      document.getElementById('contactSms').checked = true;
+      document.getElementById('contactModal').classList.add('active');
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('active');
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const phone = document.getElementById('contactPhone').value.trim();
+      const role = document.getElementById('contactRole').value;
+      const sms = document.getElementById('contactSms').checked;
+
+      if (!name || !phone) {
+        showToast('Please fill in both name and phone number.', 'error', 'Missing info');
+        return;
+      }
+
+      if (editingContactIndex === -1) {
+        contactsData.push({ name, phone, role, sms });
+        showToast(`${name} was added to your contacts.`, 'success', 'Contact saved');
+      } else {
+        contactsData[editingContactIndex] = { name, phone, role, sms };
+        editingContactIndex = -1;
+        showToast(`${name}'s details were updated.`, 'success', 'Contact saved');
+      }
+
+      document.getElementById('contactModal').classList.remove('active');
+      renderContacts(contactsData);
+    });
+
+    document.getElementById('contactModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById('contactModal').classList.remove('active');
+      }
+    });
+
+    let liveFiltered = liveRecords.slice();
+    let currentPage = 1;
+    let rowsPerPage = 10;
+
+    function liveRowHtml(r) {
+      return `<tr><td>${r.time}</td><td>${r.wind}</td><td>${r.dir}</td><td>${r.temp}</td><td>${r.hum}</td><td>${r.pres}</td><td>${r.rain}</td><td><span class="status-chip ${r.chip}">${r.status}</span></td></tr>`;
+    }
+
+    function renderLiveTable() {
+      const totalPages = Math.max(1, Math.ceil(liveFiltered.length / rowsPerPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * rowsPerPage;
+      const pageRows = liveFiltered.slice(start, start + rowsPerPage);
+      document.getElementById('liveWeatherBody').innerHTML = pageRows.map(liveRowHtml).join('') ||
+        `<tr><td colspan="8" style="text-align:center;color:#5f7a66;">No matching records found.</td></tr>`;
+      const showEnd = Math.min(start + rowsPerPage, liveFiltered.length);
+      document.getElementById('livePgInfo').textContent = liveFiltered.length ?
+        `Showing ${start + 1} to ${showEnd} of ${liveFiltered.length} records` : `No records found`;
+      const controls = document.getElementById('livePgControls');
+      let html =
+        `<button class="pg-btn" ${currentPage === 1 ? 'disabled' : ''} data-pg="first"><i class="fa-solid fa-angles-left"></i></button><button class="pg-btn" ${currentPage === 1 ? 'disabled' : ''} data-pg="prev"><i class="fa-solid fa-chevron-left"></i></button>`;
+      let pages = [];
+      if (totalPages <= 5) { for (let p = 1; p <= totalPages; p++) pages.push(p); } else {
+        pages.push(1);
+        let s = Math.max(2, currentPage - 1),
+          e = Math.min(totalPages - 1, currentPage + 1);
+        if (s > 2) pages.push('...');
+        for (let p = s; p <= e; p++) pages.push(p);
+        if (e < totalPages - 1) pages.push('...');
+        pages.push(totalPages);
+      }
+      pages.forEach(p => {
+        if (p === '...') { html += `<span style="padding:0 4px;color:#a0b8a5;">…</span>`; } else {
+          html += `<button class="pg-btn ${p === currentPage ? 'active' : ''}" data-pg="${p}">${p}</button>`;
+        }
+      });
+      html +=
+        `<button class="pg-btn" ${currentPage === totalPages ? 'disabled' : ''} data-pg="next"><i class="fa-solid fa-chevron-right"></i></button><button class="pg-btn" ${currentPage === totalPages ? 'disabled' : ''} data-pg="last"><i class="fa-solid fa-angles-right"></i></button>`;
+      controls.innerHTML = html;
+      controls.querySelectorAll('.pg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.pg;
+          if (val === 'first') currentPage = 1;
+          else if (val === 'prev') currentPage = Math.max(1, currentPage - 1);
+          else if (val === 'next') currentPage = Math.min(totalPages, currentPage + 1);
+          else if (val === 'last') currentPage = totalPages;
+          else currentPage = parseInt(val);
+          renderLiveTable();
+        });
+      });
+    }
+    renderLiveTable();
+
+    document.getElementById('liveSearch').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      liveFiltered = liveRecords.filter(r => Object.values(r).join(' ').toLowerCase().includes(q));
+      currentPage = 1;
+      renderLiveTable();
+    });
+    document.getElementById('rowsPerPage').addEventListener('change', e => {
+      rowsPerPage = parseInt(e.target.value);
+      currentPage = 1;
+      renderLiveTable();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const headers = ['Time', 'Wind Speed (km/h)', 'Wind Direction', 'Temperature (C)', 'Humidity (%)',
+        'Pressure (hPa)', 'Rainfall (mm)', 'Status'
+      ];
+      const rows = liveFiltered.map(r => [r.time, r.wind, r.dir, r.temp, r.hum, r.pres, r.rain, r.status]);
+      let csv = headers.join(',') + '\n' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'croprotech_live_weather.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${liveFiltered.length} records exported to CSV.`, 'success', 'Export complete');
+    });
+
+    document.getElementById('viewAllTrends').addEventListener('click', () => {
+      goToPage('live-weather');
+    });
+
+    /* ============================================================
+       CHARTS
+       ============================================================ */
+    Chart.defaults.font.family = "'Poppins', sans-serif";
+    Chart.defaults.font.size = 10;
+
+    function hexToRGBA(hex, alpha) {
+      const c = hex.replace('#', ''); const r = parseInt(c.substring(0, 2), 16), g = parseInt(c
+        .substring(2, 4), 16), b = parseInt(c.substring(4, 6), 16); return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function sparkline(ctx, data, color, labels) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: labels, datasets: [{
+            data: data, borderColor: color, borderWidth: 2.2, tension: .4,
+            pointRadius: 0, fill: true, backgroundColor: hexToRGBA(color, 0.12)
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true, plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }, scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+            y: { grid: { color: '#eef3ee' }, ticks: { color: '#9ca3af' } }
+          }
+        }
+      });
+    }
+
+    let dashTempChart, dashHumChart, dashWindChart, dashPressureChart;
+    let liveTempChart, liveHumChart, liveWindChart, livePressureChart;
+
+    function initCharts() {
+      const dLabels = ['12 AM', '6 AM', '12 PM', 'Now'];
+      dashTempChart = sparkline(document.getElementById('dashTemp'), [26, 27.5, 29.8, 31.2], '#b91c1c', dLabels);
+      dashHumChart = sparkline(document.getElementById('dashHum'), [40, 52, 64, 71], '#1d4ed8', dLabels);
+      dashWindChart = sparkline(document.getElementById('dashWind'), [2, 5, 9, 12], '#1f6e3b', dLabels);
+      dashPressureChart = sparkline(document.getElementById('dashPressure'), [1012, 1010, 1008.5, 1007.4], '#7c3aed',
+        dLabels);
+
+      const fineLabels = liveRecords.slice(0, 40).reverse().map((r, i) => i % 8 === 0 ? r.time : '');
+      liveTempChart = sparkline(document.getElementById('liveTemp'), liveRecords.slice(0, 40).reverse().map(r =>
+        parseFloat(r.temp)), '#b91c1c', fineLabels);
+      liveHumChart = sparkline(document.getElementById('liveHum'), liveRecords.slice(0, 40).reverse().map(r =>
+        parseFloat(r.hum)), '#1d4ed8', fineLabels);
+      liveWindChart = sparkline(document.getElementById('liveWind'), liveRecords.slice(0, 40).reverse().map(r =>
+        parseFloat(r.wind)), '#1f6e3b', fineLabels);
+      livePressureChart = sparkline(document.getElementById('livePressure'), liveRecords.slice(0, 40).reverse().map(
+        r => parseFloat(r.pres)), '#7c3aed', fineLabels);
+    }
+
+    let riskChart;
+
+    function initRiskChart() {
+      riskChart = new Chart(document.getElementById('riskChart'), {
+        type: 'doughnut',
+        data: { datasets: [{ data: [4, 1], backgroundColor: ['#b45309', '#e2ebe2'], borderWidth: 0, cutout: '75%' }] },
+        options: {
+          responsive: true, maintainAspectRatio: true, plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false }
+          }
+        }
+      });
+    }
+
+    initCharts();
+    initRiskChart();
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    const navItems = document.querySelectorAll('.nav-item[data-page]');
+    const pages = document.querySelectorAll('.page');
+    const pageMeta = {
+      'dashboard': { title: 'Dashboard', sub: 'Real-time drying field overview' },
+      'live-weather': { title: 'Live Weather', sub: 'Real-time sensor readings from drying field unit' },
+      'alerts': { title: 'Alerts', sub: 'View all system alerts and notifications' },
+      'contact': {
+        title: 'Contact Management',
+        sub: 'Manage contact persons who will receive system alerts and notifications.'
+      }
+    };
+
+    function goToPage(name) {
+      navItems.forEach(n => n.classList.toggle('active', n.dataset.page === name));
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+      document.getElementById('pageTitle').textContent = pageMeta[name].title;
+      document.getElementById('pageSubtitle').textContent = pageMeta[name].sub;
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+      const active = document.getElementById('page-' + name);
+      if (active) {
+        active.style.animation = 'none';
+        void active.offsetWidth;
+        active.style.animation = '';
+      }
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (item.classList.contains('hidden-role')) return;
+        goToPage(item.dataset.page);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToPage(el.dataset.goto);
+      });
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    document.getElementById('hamburgerBtn').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+
+    /* ============================================================
+       LIVE UPDATES - EVERY 3 SECONDS WITH VISIBLE FEEDBACK
+       ============================================================ */
+    function updateClock() {
+      const now = new Date();
+      const dateOpts = { year: 'numeric', month: 'long', day: 'numeric' };
+      document.querySelectorAll('#dateNow').forEach(el => el.textContent = now.toLocaleDateString('en-US', dateOpts));
+      document.querySelectorAll('#timeNow').forEach(el => el.textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+      }));
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // Track previous values to force visible changes
+    let prevCardValues = {
+      prob: 68,
+      wind: 12,
+      temp: 31.2,
+      hum: 71,
+      pres: 1007.4,
+      rain: 0.0
+    };
+
+    function flashUpdate(el) {
+      if (!el) return;
+      el.classList.remove('flash-update');
+      void el.offsetWidth;
+      el.classList.add('flash-update');
+    }
+
+    function updateAllData() {
+      // 1. Weather Cards - force new values every time
+      const cards = document.querySelectorAll('#cardsRowDashboard .wcard-value');
+      if (cards.length >= 6) {
+        const temp = (28 + Math.random() * 5).toFixed(1);
+        const hum = Math.round(60 + Math.random() * 20);
+        const wind = (7 + Math.random() * 9).toFixed(1);
+        const pres = (1003 + Math.random() * 10).toFixed(1);
+        const rain = (Math.random() * 0.8).toFixed(1);
+        const prob = Math.round(50 + Math.random() * 35);
+        const dirs = ['NE', 'N', 'NW', 'W', 'SW', 'S', 'SE', 'E'];
+
+        cards[0].innerHTML = `${prob}<span class="unit">%</span>`;
+        cards[1].innerHTML = `${wind}<span class="unit">km/h  ${dirs[Math.floor(Math.random() * 8)]}</span>`;
+        cards[2].innerHTML = `${temp}<span class="unit">°C</span>`;
+        cards[3].innerHTML = `${hum}<span class="unit">%</span>`;
+        cards[4].innerHTML = `${pres}<span class="unit">hPa</span>`;
+        cards[5].innerHTML = `${rain}<span class="unit">mm</span>`;
+        cards.forEach(flashUpdate);
+
+        // Update card tags based on values
+        const tags = document.querySelectorAll('#cardsRowDashboard .wcard-tag');
+        if (tags.length >= 1) {
+          tags[0].textContent = prob > 70 ? 'High Chance' : prob > 50 ? 'Moderate Chance' : 'Low Chance';
+          tags[0].className = `wcard-tag ${prob > 70 ? 'tag-orange' : prob > 50 ? 'tag-amber' : 'tag-green'}`;
+        }
+        if (tags.length >= 6) {
+          tags[5].textContent = parseFloat(rain) > 0.3 ? 'Rain Expected' : 'Today';
+          tags[5].className = `wcard-tag ${parseFloat(rain) > 0.3 ? 'tag-red' : 'tag-green'}`;
+        }
+      }
+
+      // 2. Stability Trends - randomize
+      const trendStates = [
+        { text: 'Falling', icon: 'fa-arrow-down', class: 'trend-down' },
+        { text: 'Rising', icon: 'fa-arrow-up', class: 'trend-up' },
+        { text: 'Stable', icon: 'fa-minus', class: 'trend-flat' },
+        { text: 'Changed', icon: 'fa-rotate', class: 'trend-flat' },
+      ];
+      const p = trendStates[Math.floor(Math.random() * 3)];
+      const h = trendStates[Math.floor(Math.random() * 3)];
+      const w = trendStates[Math.floor(Math.random() * 3)];
+      const d = trendStates[Math.floor(Math.random() * 4)];
+      const t = trendStates[Math.floor(Math.random() * 3)];
+      document.getElementById('pressureTrend').innerHTML = `<i class="fa-solid ${p.icon}"></i> ${p.text}`;
+      document.getElementById('pressureTrend').className = `stability-right ${p.class}`;
+      document.getElementById('humidityTrend').innerHTML = `<i class="fa-solid ${h.icon}"></i> ${h.text}`;
+      document.getElementById('humidityTrend').className = `stability-right ${h.class}`;
+      document.getElementById('windTrend').innerHTML = `<i class="fa-solid ${w.icon}"></i> ${w.text}`;
+      document.getElementById('windTrend').className = `stability-right ${w.class}`;
+      document.getElementById('directionTrend').innerHTML = `<i class="fa-solid ${d.icon}"></i> ${d.text}`;
+      document.getElementById('directionTrend').className = `stability-right ${d.class}`;
+      document.getElementById('tempTrend').innerHTML = `— ${t.text}`;
+      document.getElementById('tempTrend').className = `stability-right ${t.class}`;
+
+      // 3. System Status
+      const modes = ['Drying Mode', 'Standby Mode', 'Active Mode', 'Safe Mode', 'Emergency Mode'];
+      const weatherStatuses = ['Early Warning', 'Stable', 'Critical', 'Monitoring', 'Advisory'];
+      const riskLevels = ['High Risk', 'Moderate Risk', 'Low Risk', 'Critical Risk', 'Elevated Risk'];
+      const mode = modes[Math.floor(Math.random() * modes.length)];
+      const weather = weatherStatuses[Math.floor(Math.random() * weatherStatuses.length)];
+      const risk = riskLevels[Math.floor(Math.random() * riskLevels.length)];
+      const riskValue = Math.round(2 + Math.random() * 3);
+
+      const modeBadgeClass = {
+        'Drying Mode': 'badge-red', 'Standby Mode': 'badge-blue', 'Active Mode': 'badge-green',
+        'Safe Mode': 'badge-green', 'Emergency Mode': 'badge-red'
+      }[mode] || 'badge-red';
+      const modeBadgeEl = document.getElementById('currentModeBadge');
+      modeBadgeEl.textContent = mode;
+      modeBadgeEl.className = `badge ${modeBadgeClass}`;
+
+      const weatherBadgeClass = {
+        'Early Warning': 'badge-amber', 'Stable': 'badge-green', 'Critical': 'badge-red',
+        'Monitoring': 'badge-blue', 'Advisory': 'badge-amber'
+      }[weather] || 'badge-amber';
+      const weatherBadgeEl = document.getElementById('weatherStatusBadge');
+      weatherBadgeEl.className = `badge ${weatherBadgeClass}`;
+      weatherBadgeEl.innerHTML =
+        `${weather} ${weather === 'Early Warning' || weather === 'Critical' ? '<i class="fa-solid fa-triangle-exclamation" style="font-size:10px;"></i>' : ''}`;
+      document.getElementById('riskTag').textContent = risk;
+      document.getElementById('riskValue').innerHTML =
+        `${riskValue}<span style="font-size:16px;color:#5f7a66;">/5</span>`;
+
+      // Update risk chart colors based on risk level
+      const colors = {
+        'High Risk': ['#b45309', '#e2ebe2'],
+        'Critical Risk': ['#b91c1c', '#e2ebe2'],
+        'Moderate Risk': ['#d97706', '#e2ebe2'],
+        'Elevated Risk': ['#d97706', '#e2ebe2'],
+        'Low Risk': ['#16a34a', '#e2ebe2']
+      };
+      const colorSet = colors[risk] || ['#b45309', '#e2ebe2'];
+      riskChart.data.datasets[0].backgroundColor = [colorSet[0], colorSet[1]];
+      riskChart.data.datasets[0].data = [riskValue, 5 - riskValue];
+      riskChart.update();
+      const riskTagEl = document.getElementById('riskTag');
+      riskTagEl.className = 'risk-tag' + (risk.includes('Critical') ? ' risk-critical' : risk.includes('Low') ? ' risk-low' : '');
+
+      // 4. Add new alert every 4 seconds (every other update)
+      if (Math.random() > 0.5) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        const alertMsg = alertMessages[Math.floor(Math.random() * alertMessages.length)];
+        const types = ['Early Warning', 'Rain Detected', 'Good Weather', 'System Alert', 'Wind Alert', 'Temperature Alert',
+          'Humidity Alert', 'Pressure Alert'
+        ];
+        const icons = ['⚠️', '🌧️', '☀️', '⚡', '🌬️', '🌡️', '💧', '📊'];
+        const severities = ['Warning', 'Critical', 'Normal', 'System', 'Alert', 'Advisory'];
+        const sevClasses = ['chip-warn', 'chip-crit', 'chip-normal', 'chip-system', 'chip-warn', 'chip-good'];
+        const newAlert = {
+          time: timeStr,
+          icon: icons[Math.floor(Math.random() * icons.length)],
+          type: types[Math.floor(Math.random() * types.length)],
+          sev: severities[Math.floor(Math.random() * severities.length)],
+          sevClass: sevClasses[Math.floor(Math.random() * sevClasses.length)],
+          msg: alertMsg.msg,
+          action: alertMsg.action
+        };
+        alertsData.unshift(newAlert);
+        if (alertsData.length > 20) alertsData.pop();
+        document.getElementById('lastAlertTime').textContent = `${timeStr} (${newAlert.type})`;
+        renderAlerts();
+        document.getElementById('alertsCount').textContent = alertsData.length;
+      }
+
+      // 5. Update live weather with new record
+      const now = new Date();
+      const hh = now.getHours();
+      const mm = now.getMinutes();
+      const ampm = hh >= 12 ? 'PM' : 'AM';
+      let hh12 = hh % 12;
+      if (hh12 === 0) hh12 = 12;
+      const tStr = `${String(hh12).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${ampm}`;
+      const dirs = ['NE', 'N', 'NW', 'W', 'SW', 'S', 'SE', 'E'];
+      const newTemp = (28 + Math.random() * 5).toFixed(1);
+      const newHum = Math.round(60 + Math.random() * 20);
+      const newWind = (7 + Math.random() * 9).toFixed(1);
+      const newPres = (1003 + Math.random() * 10).toFixed(1);
+      const newDir = dirs[Math.floor(Math.random() * 8)];
+      const newDeg = Math.floor(Math.random() * 360);
+      const newRain = (Math.random() * 0.8).toFixed(1);
+      let status = 'GOOD',
+        chip = 'chip-good';
+      if (parseFloat(newRain) > 0.5) {
+        status = 'RAIN';
+        chip = 'chip-crit';
+      } else if (parseFloat(newWind) > 14) {
+        status = 'WINDY';
+        chip = 'chip-warn';
+      } else if (parseFloat(newTemp) > 34) {
+        status = 'HOT';
+        chip = 'chip-warn';
+      } else if (parseFloat(newTemp) < 22) {
+        status = 'COOL';
+        chip = 'chip-good';
+      } else if (newHum > 80) {
+        status = 'HUMID';
+        chip = 'chip-warn';
+      }
+      const newRecord = {
+        time: tStr,
+        wind: newWind,
+        dir: `${newDir} (${newDeg}°)`,
+        temp: newTemp,
+        hum: newHum,
+        pres: newPres,
+        rain: newRain,
+        status: status,
+        chip: chip
+      };
+      liveRecords.unshift(newRecord);
+      if (liveRecords.length > 120) liveRecords.pop();
+      const searchTerm = document.getElementById('liveSearch').value.toLowerCase();
+      liveFiltered = searchTerm ? liveRecords.filter(r => Object.values(r).join(' ').toLowerCase().includes(searchTerm)) :
+        liveRecords.slice();
+      renderLiveTable();
+
+      // 6. Update charts with new data
+      const dataPoints = liveRecords.slice(0, 40).reverse();
+      const labels = dataPoints.map((r, i) => i % 8 === 0 ? r.time : '');
+      liveTempChart.data.labels = labels;
+      liveTempChart.data.datasets[0].data = dataPoints.map(r => parseFloat(r.temp));
+      liveTempChart.update();
+      liveHumChart.data.labels = labels;
+      liveHumChart.data.datasets[0].data = dataPoints.map(r => parseFloat(r.hum));
+      liveHumChart.update();
+      liveWindChart.data.labels = labels;
+      liveWindChart.data.datasets[0].data = dataPoints.map(r => parseFloat(r.wind));
+      liveWindChart.update();
+      livePressureChart.data.labels = labels;
+      livePressureChart.data.datasets[0].data = dataPoints.map(r => parseFloat(r.pres));
+      livePressureChart.update();
+
+      const latest = liveRecords[0] || { temp: 31.2, hum: 71, wind: 12, pres: 1007.4 };
+      dashTempChart.data.datasets[0].data = [26, 27.5, 29.8, parseFloat(latest.temp)];
+      dashTempChart.update();
+      dashHumChart.data.datasets[0].data = [40, 52, 64, parseFloat(latest.hum)];
+      dashHumChart.update();
+      dashWindChart.data.datasets[0].data = [2, 5, 9, parseFloat(latest.wind)];
+      dashWindChart.update();
+      dashPressureChart.data.datasets[0].data = [1012, 1010, 1008.5, parseFloat(latest.pres)];
+      dashPressureChart.update();
+    }
+
+    // Update every 3 seconds - ensure data changes visibly
+    setInterval(updateAllData, 3000);
+    // Initial update after 100ms
+    setTimeout(updateAllData, 100);
+
+    // Also update cards on the Live Weather page
+    setInterval(() => {
+      const cards = document.querySelectorAll('#cardsRowLive .wcard-value');
+      if (cards.length >= 6) {
+        const temp = (28 + Math.random() * 5).toFixed(1);
+        const hum = Math.round(60 + Math.random() * 20);
+        const wind = (7 + Math.random() * 9).toFixed(1);
+        const pres = (1003 + Math.random() * 10).toFixed(1);
+        const rain = (Math.random() * 0.8).toFixed(1);
+        const prob = Math.round(50 + Math.random() * 35);
+        const dirs = ['NE', 'N', 'NW', 'W', 'SW', 'S', 'SE', 'E'];
+        cards[0].innerHTML = `${prob}<span class="unit">%</span>`;
+        cards[1].innerHTML = `${wind}<span class="unit">km/h  ${dirs[Math.floor(Math.random() * 8)]}</span>`;
+        cards[2].innerHTML = `${temp}<span class="unit">°C</span>`;
+        cards[3].innerHTML = `${hum}<span class="unit">%</span>`;
+        cards[4].innerHTML = `${pres}<span class="unit">hPa</span>`;
+        cards[5].innerHTML = `${rain}<span class="unit">mm</span>`;
+        cards.forEach(flashUpdate);
+      }
+    }, 3000);
+  </script>
+</body>
+
+</html>
