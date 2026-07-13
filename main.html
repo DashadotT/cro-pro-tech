@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CroProTech — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #f5f8f5;
+      min-height: 100vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+      background: #f5f8f5;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: #ffffff;
+      border-right: 1px solid #e2ebe2;
+      padding: 28px 20px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 100;
+      transition: transform .25s ease;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .brand-icon-sm {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1f6e3b, #0f4f26);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .brand-text h1 {
+      font-size: 21px;
+      font-weight: 800;
+      color: #1a5a31;
+      letter-spacing: -.3px;
+    }
+
+    .tagline {
+      font-size: 11.5px;
+      color: #5f7a66;
+      margin: 2px 0 24px 0;
+      padding-left: 2px;
+    }
+
+    .sidebar hr {
+      border: none;
+      border-top: 1px solid #e2ebe2;
+      margin: 0 0 18px 0;
+    }
+
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      color: #2d4a34;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: background .15s, color .15s;
+      cursor: pointer;
+    }
+
+    .nav-item i {
+      width: 18px;
+      text-align: center;
+      font-size: 15px;
+      color: #5f7a66;
+    }
+
+    .nav-item:hover {
+      background: #eef4ee;
+    }
+
+    .nav-item.active {
+      background: #1f6e3b;
+      color: #fff;
+    }
+
+    .nav-item.active i {
+      color: #fff;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 32px 18px 32px;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .page-title h2 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #1a2e1f;
+    }
+
+    .page-title p {
+      font-size: 13.5px;
+      color: #5f7a66;
+      margin-top: 4px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #2d4a34;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .pill i {
+      color: #5f7a66;
+    }
+
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #1a6e3b;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #1f6e3b;
+      animation: pulse 1.6s infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .3;
+      }
+    }
+
+    .sim-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #bcd9c3;
+      padding: 6px 8px 6px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #1a5a31;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      font-weight: 600;
+    }
+
+    .sim-pill i {
+      color: #1f6e3b;
+    }
+
+    .sim-pill select {
+      border: none;
+      background: #eef4ee;
+      color: #1a2e1f;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 7px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 30px;
+      padding: 4px 12px 4px 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      font-size: 13px;
+      font-weight: 600;
+      color: #2d4a34;
+    }
+
+    .user-badge .avatar-sm {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #1a6e3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .hamburger {
+      display: none;
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #2d4a34;
+    }
+
+    .content {
+      padding: 0 32px 40px 32px;
+      flex: 1;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .wcard {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wcard-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wcard-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .wcard-title {
+      font-size: 12.5px;
+      color: #2d4a34;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .wcard-sub {
+      font-size: 10.5px;
+      color: #5f7a66;
+    }
+
+    .wcard-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #1a2e1f;
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .wcard-value .unit {
+      font-size: 14px;
+      font-weight: 600;
+      color: #5f7a66;
+    }
+
+    .wcard-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .tag-orange {
+      color: #c2410c;
+    }
+
+    .tag-green {
+      color: #1f6e3b;
+    }
+
+    .tag-red {
+      color: #b91c1c;
+    }
+
+    .tag-amber {
+      color: #b45309;
+    }
+
+    .ic-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .ic-cyan {
+      background: #cffafe;
+      color: #0891b2;
+    }
+
+    .ic-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .ic-skyblue {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .ic-emerald {
+      background: #dcfce7;
+      color: #1f6e3b;
+    }
+
+    .ic-indigo {
+      background: #e0e7ff;
+      color: #4f46e5;
+    }
+
+    .status-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.2fr .9fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .panel {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1a5a31;
+      letter-spacing: .5px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid #bcd9c3;
+      background: #eef4ee;
+      color: #1a5a31;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 700;
+    }
+
+    .info-btn:hover {
+      background: #dcfce7;
+    }
+
+    .status-body {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .status-shield {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #dcfce7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #1f6e3b;
+      flex-shrink: 0;
+    }
+
+    .status-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+
+    .status-line .label {
+      color: #5f7a66;
+      min-width: 110px;
+    }
+
+    .badge {
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-red {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .badge-amber {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .badge-green {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .badge-blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .status-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e2ebe2;
+      font-size: 12.5px;
+      color: #5f7a66;
+    }
+
+    .status-footer b {
+      color: #1a2e1f;
+    }
+
+    .status-footer .amber {
+      color: #b45309;
+      font-weight: 700;
+    }
+
+    .stability-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .stability-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+    }
+
+    .stability-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2d4a34;
+    }
+
+    .stability-left i {
+      width: 16px;
+      color: #5f7a66;
+    }
+
+    .stability-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      text-align: right;
+    }
+
+    .stability-right .reading {
+      color: #1a2e1f;
+      font-weight: 700;
+    }
+
+    .stability-right .condition {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .cond-stable {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .cond-warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .cond-crit {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .risk-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .risk-ring {
+      position: relative;
+      width: 130px;
+      height: 130px;
+    }
+
+    .risk-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .risk-center .num {
+      font-size: 30px;
+      font-weight: 800;
+      color: #1a2e1f;
+    }
+
+    .risk-center .lbl {
+      font-size: 11px;
+      color: #5f7a66;
+    }
+
+    .risk-tag {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 8px;
+      transition: background .2s ease, color .2s ease;
+    }
+
+    .risk-tag.risk-critical {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .risk-tag.risk-low {
+      background: #dcfce7;
+      color: #16a34a;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: #1a5a31;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    .section-head a {
+      font-size: 13px;
+      color: #1f6e3b;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .trend-card {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      padding: 16px 16px 8px 16px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .trend-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .trend-card canvas {
+      max-height: 130px;
+    }
+
+    .c-red {
+      color: #b91c1c;
+    }
+
+    .c-blue {
+      color: #1d4ed8;
+    }
+
+    .c-green {
+      color: #1f6e3b;
+    }
+
+    .c-purple {
+      color: #7c3aed;
+    }
+
+    .table-panel {
+      background: #fff;
+      border: 1px solid #dce6dc;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f3f8f3;
+      border: 1px solid #dce6dc;
+      border-radius: 9px;
+      padding: 9px 14px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-box i {
+      color: #5f7a66;
+      font-size: 13px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      width: 100%;
+      color: #1a2e1f;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid #dce6dc;
+      background: #fff;
+      color: #2d4a34;
+      transition: all .15s;
+    }
+
+    .btn:hover {
+      background: #eef4ee;
+    }
+
+    .btn-primary {
+      background: #1f6e3b;
+      border-color: #1f6e3b;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #16562e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      background: #dcfce7;
+    }
+
+    th {
+      text-align: left;
+      padding: 13px 20px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1a3d24;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 20px;
+      font-size: 13.5px;
+      color: #1a2e1f;
+      border-top: 1px solid #e2ebe2;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f3f8f3;
+    }
+
+    .status-chip {
+      padding: 4px 11px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .chip-good {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .chip-warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .chip-crit {
+      background: #b91c1c;
+      color: #fff;
+    }
+
+    .chip-normal {
+      background: #dcfce7;
+      color: #1a6e3b;
+    }
+
+    .chip-system {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pg-info {
+      font-size: 13px;
+      color: #5f7a66;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1a6e3b;
+      background: #dcfce7;
+      margin-right: 10px;
+    }
+
+    .contact-name {
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle {
+      width: 38px;
+      height: 21px;
+      border-radius: 20px;
+      background: #d1d9d1;
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      border: none;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #fff;
+      transition: .15s;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    }
+
+    .toggle.on {
+      background: #1f6e3b;
+    }
+
+    .toggle.on::after {
+      left: 19px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #dce6dc;
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #4b5e4f;
+      margin-right: 6px;
+      font-size: 12.5px;
+    }
+
+    .icon-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .icon-btn:hover {
+      background: #eef4ee;
+    }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .35);
+      z-index: 99;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      padding: 32px 36px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a2e1f;
+      margin-bottom: 6px;
+    }
+
+    .modal .sub {
+      color: #5f7a66;
+      font-size: 14px;
+      margin-bottom: 22px;
+    }
+
+    .modal .form-group {
+      margin-bottom: 16px;
+    }
+
+    .modal .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 13px;
+      color: #1f3a27;
+      margin-bottom: 4px;
+    }
+
+    .modal .form-group input,
+    .modal .form-group select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #dce6dc;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Poppins', sans-serif;
+      background: #f3f8f3;
+      transition: 0.2s;
+    }
+
+    .modal .form-group input:focus,
+    .modal .form-group select:focus {
+      outline: none;
+      border-color: #1f6e3b;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(31, 110, 59, 0.1);
+    }
+
+    .modal .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 22px;
+      justify-content: flex-end;
+    }
+
+    .modal .modal-actions .btn {
+      padding: 10px 24px;
+    }
+
+    .modal .modal-actions .btn-secondary {
+      background: #eef4ee;
+      border-color: #dce6dc;
+    }
+
+    .modal .modal-actions .btn-secondary:hover {
+      background: #e2ebe2;
+    }
+
+    .criteria-block {
+      margin-bottom: 18px;
+    }
+
+    .criteria-block h4 {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .criteria-block.good h4 {
+      color: #1a6e3b;
+    }
+
+    .criteria-block.warn h4 {
+      color: #b45309;
+    }
+
+    .criteria-block.crit h4 {
+      color: #b91c1c;
+    }
+
+    .criteria-block ul {
+      padding-left: 18px;
+      list-style: disc;
+      font-size: 13px;
+      color: #2d4a34;
+      line-height: 1.7;
+      margin-bottom: 6px;
+    }
+
+    .criteria-risk {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #5f7a66;
+    }
+
+    @media (max-width:1200px) {
+      .cards-row {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .trend-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .status-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .status-row .panel:nth-child(3) {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width:860px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .hamburger {
+        display: flex;
+      }
+
+      .cards-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .trend-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row {
+        grid-template-columns: 1fr;
+      }
+
+      .status-row .panel:nth-child(3) {
+        grid-column: span 1;
+      }
+
+      .content {
+        padding: 0 16px 32px 16px;
+      }
+
+      .topbar {
+        padding: 20px 16px 14px 16px;
+      }
+
+      table {
+        min-width: 760px;
+      }
+
+      .table-panel {
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width:480px) {
+      .cards-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 9px;
+      height: 9px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c3d4c5;
+      border-radius: 20px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a9c0ac;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #c3d4c5 transparent;
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    .nav-item:focus-visible {
+      outline: 2px solid #1f6e3b;
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+
+    body {
+      background: #f2f7f2;
+    }
+
+    .sidebar {
+      box-shadow: 1px 0 0 rgba(0, 0, 0, .02);
+    }
+
+    .brand-icon-sm {
+      box-shadow: 0 4px 12px rgba(15, 79, 38, .35);
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-item::before {
+      content: '';
+      position: absolute;
+      left: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 0;
+      background: #1f6e3b;
+      border-radius: 0 4px 4px 0;
+      transition: height .18s ease;
+    }
+
+    .nav-item.active::before {
+      height: 22px;
+    }
+
+    .nav-item:not(.active):active {
+      transform: scale(.98);
+    }
+
+    .live-dot {
+      box-shadow: 0 0 0 0 rgba(31, 110, 59, .5);
+      animation: pulse 1.6s infinite, ringpulse 1.6s infinite;
+    }
+
+    @keyframes ringpulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(31, 110, 59, .35);
+      }
+
+      70% {
+        box-shadow: 0 0 0 6px rgba(31, 110, 59, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(31, 110, 59, 0);
+      }
+    }
+
+    .wcard {
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .wcard:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 60, 30, .10);
+      border-color: #c7dbc9;
+    }
+
+    .wcard-icon {
+      transition: transform .25s ease;
+    }
+
+    .wcard:hover .wcard-icon {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    @keyframes valueFlash {
+      0% {
+        color: #1f6e3b;
+      }
+
+      100% {
+        color: #1a2e1f;
+      }
+    }
+
+    .wcard-value.flash-update {
+      animation: valueFlash .9s ease-out;
+    }
+
+    .panel,
+    .trend-card,
+    .table-panel {
+      transition: box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .panel:hover,
+    .trend-card:hover {
+      box-shadow: 0 8px 20px rgba(15, 60, 30, .08);
+    }
+
+    .btn,
+    .icon-btn,
+    .pg-btn,
+    .toggle {
+      transition: background .15s ease, border-color .15s ease, transform .12s ease, box-shadow .15s ease;
+    }
+
+    .btn:active,
+    .icon-btn:active {
+      transform: scale(.96);
+    }
+
+    .btn-primary {
+      box-shadow: 0 3px 10px rgba(31, 110, 59, .28);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 5px 14px rgba(31, 110, 59, .35);
+      transform: translateY(-1px);
+    }
+
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #991414;
+    }
+
+    .toggle:hover {
+      box-shadow: 0 0 0 4px rgba(31, 110, 59, .10);
+    }
+
+    tbody tr {
+      transition: background .12s ease;
+    }
+
+    .status-chip {
+      transition: transform .15s ease;
+    }
+
+    tbody tr:hover .status-chip {
+      transform: scale(1.05);
+    }
+
+    .page {
+      animation: pageIn .28s ease;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .search-box {
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: #1f6e3b;
+      box-shadow: 0 0 0 3px rgba(31, 110, 59, .10);
+      background: #fff;
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+
+    .toast {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #16301f;
+      color: #fff;
+      padding: 14px 16px;
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+      font-size: 13.5px;
+      animation: toastIn .28s ease;
+    }
+
+    .toast.leaving {
+      animation: toastOut .22s ease forwards;
+    }
+
+    .toast .toast-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .toast.success .toast-icon {
+      background: #1f6e3b;
+    }
+
+    .toast.error .toast-icon {
+      background: #b91c1c;
+    }
+
+    .toast.info .toast-icon {
+      background: #2563eb;
+    }
+
+    .toast .toast-body {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .toast .toast-body strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .toast .toast-close {
+      color: rgba(255, 255, 255, .6);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toast .toast-close:hover {
+      color: #fff;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes toastOut {
+      from {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      to {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+    }
+
+    /* Confirm dialog */
+    .confirm-modal {
+      text-align: center;
+      max-width: 380px;
+    }
+
+    .confirm-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .confirm-modal h3 {
+      text-align: center;
+    }
+
+    .confirm-modal .sub {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .confirm-modal .modal-actions {
+      justify-content: center;
+    }
+
+    @media (max-width: 960px) and (min-width: 861px) {
+      .topbar-right .pill:nth-child(3) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .modal {
+        padding: 26px 22px;
+      }
+
+      .topbar-right {
+        gap: 10px;
+      }
+
+      .user-badge span:not(.avatar-sm) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-right .pill {
+        padding: 8px 10px;
+      }
+
+      .topbar-right .pill span {
+        display: none;
+      }
+
+      .live-badge span:not(.live-dot) {
+        display: none;
+      }
+
+      .live-badge,
+      .pill {
+        padding: 8px;
+      }
+
+      .page-title h2 {
+        font-size: 21px;
+      }
+
+      .status-body {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+
+      .status-line {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .status-line .label {
+        min-width: 0;
+      }
+
+      .table-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      .toast-container {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .cards-row {
+        grid-template-columns: 1fr;
+      }
+
+      .modal {
+        padding: 22px 16px;
+      }
+
+      .modal-actions {
+        flex-direction: column-reverse;
+      }
+
+      .modal-actions .btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app" id="appContainer">
+    <div class="overlay" id="overlay"></div>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon-sm"><i class="fa-solid fa-seedling"></i></div>
+        <div class="brand-text">
+          <h1>CroProTech</h1>
+        </div>
+      </div>
+      <div class="tagline">Smart Weather. Safe Harvest.</div>
+      <hr>
+      <ul class="nav-list">
+        <li><a class="nav-item active" data-page="dashboard"><i class="fa-solid fa-table-cells"></i> Dashboard</a></li>
+        <li><a class="nav-item" data-page="live-weather"><i class="fa-solid fa-cloud-sun"></i> Live Weather</a></li>
+        <li><a class="nav-item" data-page="alerts"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
+        <li><a class="nav-item" data-page="contact"><i class="fa-solid fa-address-book"></i> Contact
+            Management</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <hr>
+        <a class="nav-item" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="hamburger" id="hamburgerBtn"><i class="fa-solid fa-bars"></i></button>
+          <div class="page-title">
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Real-time drying field overview</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div class="sim-pill" id="simPill">
+            <i class="fa-solid fa-cloud-bolt"></i>
+            <span>Weather Simulation</span>
+            <select id="scenarioSelect">
+              <option value="1">Scenario 1 – Good Weather</option>
+              <option value="2">Scenario 2 – Early Warning</option>
+              <option value="3">Scenario 3 – Rain Detected</option>
+            </select>
+          </div>
+          <div class="pill"><i class="fa-regular fa-calendar"></i> <span id="dateNow">July 12, 2026</span></div>
+          <div class="pill"><i class="fa-regular fa-clock"></i> <span id="timeNow">02:35 PM</span></div>
+          <div class="live-badge"><span class="live-dot"></span> Live</div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="cards-row" id="cardsRowDashboard"></div>
+          <div class="status-row">
+            <div class="panel">
+              <div class="panel-title">System Status</div>
+              <div class="status-body">
+                <div class="status-shield"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="status-rows">
+                  <div class="status-line"><span class="label">Current Mode:</span><span class="badge badge-red"
+                      id="currentModeBadge">Drying Mode</span></div>
+                  <div class="status-line"><span class="label">Weather Status:</span><span class="badge badge-amber"
+                      id="weatherStatusBadge">Good Weather</span></div>
+                  <div class="status-line" style="align-items:flex-start;"><span class="label">Recommendation:</span>
+                    <span id="recommendationText" style="color:#2d4a34;font-size:13.5px;">Continue crop drying.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="status-footer"><b>Last Alert:</b> <span class="amber" id="lastAlertTime">08:00 AM</span></div>
+            </div>
+            <div class="panel">
+              <div class="panel-title">Weather Stability Analysis <button class="info-btn" id="stabilityInfoBtn"
+                  title="Weather Stability Criteria"><i class="fa-solid fa-info"></i></button></div>
+              <div class="stability-grid" id="stabilityGrid"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-title" style="text-align:center;justify-content:center;">Weather Risk</div>
+              <div class="risk-wrap">
+                <div class="risk-ring"><canvas id="riskChart"></canvas>
+                  <div class="risk-center"><span class="num" id="riskValue">0<span
+                        style="font-size:16px;color:#5f7a66;">/5</span></span><span class="lbl">Indicators</span></div>
+                </div>
+                <div class="risk-tag" id="riskTag">Low Risk</div>
+              </div>
+            </div>
+          </div>
+          <div class="section-head">
+            <h3>Current Weather Summary</h3><a id="viewAllTrends">View All <i class="fa-solid fa-chevron-right"
+                style="font-size:11px;"></i></a>
+          </div>
+          <div class="trend-grid">
+            <div class="trend-card">
+              <h4 class="c-red">Temperature Trend (°C)</h4><canvas id="dashTemp"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-blue">Humidity Trend (%)</h4><canvas id="dashHum"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-green">Wind Speed Trend (km/h)</h4><canvas id="dashWind"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-purple">Pressure Trend (hPa)</h4><canvas id="dashPressure"></canvas>
+            </div>
+          </div>
+          <div class="section-head">
+            <h3>Alerts Preview</h3><a data-goto="alerts">View All <i class="fa-solid fa-chevron-right"
+                style="font-size:11px;"></i></a>
+          </div>
+          <div class="table-panel">
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Alert Type</th>
+                  <th>Severity</th>
+                  <th>Message / Description</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="dashboardAlertsBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- LIVE WEATHER -->
+        <section class="page" id="page-live-weather">
+          <div class="cards-row" id="cardsRowLive"></div>
+          <div class="trend-grid">
+            <div class="trend-card">
+              <h4 class="c-red">Temperature Trend (°C)</h4><canvas id="liveTemp"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-blue">Humidity Trend (%)</h4><canvas id="liveHum"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-green">Wind Speed Trend (km/h)</h4><canvas id="liveWind"></canvas>
+            </div>
+            <div class="trend-card">
+              <h4 class="c-purple">Pressure Trend (hPa)</h4><canvas id="livePressure"></canvas>
+            </div>
+          </div>
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" id="liveSearch"
+                  placeholder="Search records..."></div>
+              <button class="btn" id="exportCsvBtn"><i class="fa-solid fa-download"></i> Export CSV</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Wind Speed (km/h)</th>
+                  <th>Wind Direction</th>
+                  <th>Temperature (°C)</th>
+                  <th>Humidity (%)</th>
+                  <th>Pressure (hPa)</th>
+                  <th>Rainfall (mm)</th>
+                  <th>Weather Status</th>
+                </tr>
+              </thead>
+              <tbody id="liveWeatherBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info" id="livePgInfo">Showing 5 of 5 records</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ALERTS -->
+        <section class="page" id="page-alerts">
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box" style="max-width:100%;"><i class="fa-solid fa-magnifying-glass"></i><input
+                  type="text" id="alertsSearch" placeholder="Search by alert type, severity, or time..."></div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Alert Type</th>
+                  <th>Severity</th>
+                  <th>Message / Description</th>
+                  <th>Recommended Action</th>
+                </tr>
+              </thead>
+              <tbody id="alertsBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info">Showing <span id="alertsCount">3</span> of <span id="alertsTotal">3</span> alerts
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section class="page" id="page-contact">
+          <div class="table-panel">
+            <div class="table-toolbar">
+              <div class="search-box" style="max-width:420px;"><i class="fa-solid fa-magnifying-glass"></i><input
+                  type="text" id="contactSearch" placeholder="Search contacts by name or phone number..."></div>
+              <button class="btn btn-primary" id="addContactBtn"><i class="fa-solid fa-plus"></i> Add Contact</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Phone Number</th>
+                  <th>Role</th>
+                  <th>SMS Alert</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="contactsBody"></tbody>
+            </table>
+            <div class="pagination">
+              <div class="pg-info" id="contactsPgInfo">Showing 8 of 8 contacts</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-overlay" id="contactModal">
+    <div class="modal">
+      <h3 id="modalTitle">Add Contact</h3>
+      <p class="sub" id="modalSub">Fill in the details below.</p>
+      <form id="contactForm" onsubmit="return false;">
+        <div class="form-group">
+          <label for="contactName">Full Name</label>
+          <input type="text" id="contactName" placeholder="e.g. Juan Dela Cruz" required>
+        </div>
+        <div class="form-group">
+          <label for="contactPhone">Phone Number</label>
+          <input type="text" id="contactPhone" placeholder="e.g. +63 912 345 6789" required>
+        </div>
+        <div class="form-group">
+          <label for="contactRole">Role</label>
+          <select id="contactRole">
+            <option value="Farm Manager">Farm Manager</option>
+            <option value="Worker">Worker</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:flex; align-items:center; gap:12px;">
+          <label style="margin:0;">SMS Alert</label>
+          <input type="checkbox" id="contactSms" checked style="width:18px; height:18px;">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="modalSaveBtn">Save Contact</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- STABILITY CRITERIA INFO MODAL -->
+  <div class="modal-overlay" id="stabilityModal">
+    <div class="modal">
+      <h3>Weather Stability Criteria</h3>
+      <p class="sub">How each scenario is classified.</p>
+
+      <div class="criteria-block good">
+        <h4>Good Weather</h4>
+        <ul>
+          <li>Pressure ≥ 1010 hPa</li>
+          <li>Humidity &lt; 70%</li>
+          <li>Wind Speed &lt; 10 km/h</li>
+          <li>Wind Direction: no significant change</li>
+          <li>Temperature ≥ 30°C</li>
+          <li>Rainfall = 0.0 mm</li>
+        </ul>
+        <div class="criteria-risk">Risk: 0–1 Indicators</div>
+      </div>
+
+      <div class="criteria-block warn">
+        <h4>Early Warning</h4>
+        <ul>
+          <li>Pressure &lt; 1008 hPa</li>
+          <li>Humidity &gt; 80%</li>
+          <li>Wind Speed &gt; 15 km/h</li>
+          <li>Wind Direction changes &gt; 45°</li>
+          <li>Temperature decreases &gt; 2°C</li>
+          <li>Rainfall = 0.0 mm</li>
+        </ul>
+        <div class="criteria-risk">Risk: 3–4 Indicators</div>
+      </div>
+
+      <div class="criteria-block crit">
+        <h4>Rain Detected</h4>
+        <ul>
+          <li>Rainfall &gt; 0.0 mm</li>
+          <li>Humidity &gt; 90%</li>
+          <li>Pressure &lt; 1005 hPa</li>
+          <li>Wind Speed &gt; 20 km/h</li>
+        </ul>
+        <div class="criteria-risk">Risk: 5 Indicators</div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="stabilityInfoCloseBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- CUSTOM CONFIRM DIALOG -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal confirm-modal">
+      <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <h3 id="confirmTitle">Are you sure?</h3>
+      <p class="sub" id="confirmMessage">This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================
+       USER (Farm Manager view only)
+       ============================================================ */
+    document.getElementById('logoutBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.location.href = 'index.html';
+    });
+
+    /* ============================================================
+       TOAST NOTIFICATIONS & CUSTOM CONFIRM (replaces alert/confirm)
+       ============================================================ */
+    function showToast(message, type = 'success', title = '') {
+      const iconMap = { success: 'fa-check', error: 'fa-xmark', info: 'fa-circle-info' };
+      const titleMap = { success: title || 'Success', error: title || 'Error', info: title || 'Notice' };
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `
+        <div class="toast-icon"><i class="fa-solid ${iconMap[type] || iconMap.info}"></i></div>
+        <div class="toast-body"><strong>${titleMap[type] || ''}</strong>${message}</div>
+        <div class="toast-close"><i class="fa-solid fa-xmark"></i></div>
+      `;
+      container.appendChild(toast);
+      const remove = () => {
+        toast.classList.add('leaving');
+        setTimeout(() => toast.remove(), 220);
+      };
+      toast.querySelector('.toast-close').addEventListener('click', remove);
+      setTimeout(remove, 3600);
+    }
+
+    let confirmCallback = null;
+    function showConfirm(message, onConfirm, opts = {}) {
+      document.getElementById('confirmTitle').textContent = opts.title || 'Are you sure?';
+      document.getElementById('confirmMessage').textContent = message;
+      document.getElementById('confirmOkBtn').textContent = opts.okText || 'Delete';
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.add('active');
+    }
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('active');
+      confirmCallback = null;
+    });
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.remove('active');
+      if (confirmCallback) confirmCallback();
+      confirmCallback = null;
+    });
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) {
+        document.getElementById('confirmModal').classList.remove('active');
+        confirmCallback = null;
+      }
+    });
+
+    document.getElementById('stabilityInfoBtn').addEventListener('click', () => {
+      document.getElementById('stabilityModal').classList.add('active');
+    });
+    document.getElementById('stabilityInfoCloseBtn').addEventListener('click', () => {
+      document.getElementById('stabilityModal').classList.remove('active');
+    });
+    document.getElementById('stabilityModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) document.getElementById('stabilityModal').classList.remove('active');
+    });
+
+    /* ============================================================
+       WEATHER SIMULATION SCENARIOS (static, predefined datasets)
+       ============================================================ */
+    const scenarios = {
+      1: {
+        cards: { rainProb: 15, wind: '6.2', windDir: 'NE', temp: '31.4', humidity: 58, pressure: '1012.1', rainGauge: '0.0' },
+        status: {
+          mode: 'Drying Mode', weatherStatus: 'Good Weather', weatherClass: 'badge-green',
+          recommendation: 'Continue crop drying.', lastAlert: '08:00 AM'
+        },
+        risk: 0,
+        stability: {
+          pressure: { reading: '1012.1 hPa', condition: 'Stable', cls: 'cond-stable' },
+          humidity: { reading: '58%', condition: 'Stable', cls: 'cond-stable' },
+          wind: { reading: '6.2 km/h', condition: 'Light', cls: 'cond-stable' },
+          windDir: { reading: 'NE', condition: 'Stable', cls: 'cond-stable' },
+          temp: { reading: '31.4°C', condition: 'Stable', cls: 'cond-stable' },
+          rainfall: { reading: '0.0 mm', condition: 'None', cls: 'cond-stable' }
+        },
+        liveTable: [
+          { time: '08:45 AM', wind: '6.3', dir: 'NE', temp: '31.5', hum: 58, pres: '1012.1', rain: '0.0', status: 'Good Weather', chip: 'chip-good' },
+          { time: '08:30 AM', wind: '6.1', dir: 'NE', temp: '31.6', hum: 59, pres: '1012.0', rain: '0.0', status: 'Good Weather', chip: 'chip-good' },
+          { time: '08:15 AM', wind: '6.4', dir: 'ENE', temp: '31.4', hum: 58, pres: '1012.1', rain: '0.0', status: 'Good Weather', chip: 'chip-good' },
+          { time: '08:00 AM', wind: '6.2', dir: 'NE', temp: '31.2', hum: 57, pres: '1012.2', rain: '0.0', status: 'Good Weather', chip: 'chip-good' },
+          { time: '07:45 AM', wind: '5.8', dir: 'NE', temp: '30.8', hum: 56, pres: '1012.4', rain: '0.0', status: 'Good Weather', chip: 'chip-good' }
+        ],
+        alerts: [
+          { time: '08:05 AM', type: 'Drying Mode Activated', sev: 'System', sevClass: 'chip-system', msg: 'Drying Mode activated by the farmer.', action: 'Weather monitoring and SMS alerts are now active.' },
+          { time: '08:00 AM', type: 'Good Weather', sev: 'Normal', sevClass: 'chip-normal', msg: 'Weather conditions are favorable for crop drying.', action: 'Continue drying operations.' },
+          { time: '07:30 AM', type: 'Standby Mode Activated', sev: 'System', sevClass: 'chip-system', msg: 'System switched to Standby Mode.', action: 'System is monitoring weather conditions.' }
+        ]
+      },
+      2: {
+        cards: { rainProb: 74, wind: '17.6', windDir: 'NW', temp: '28.9', humidity: 84, pressure: '1006.4', rainGauge: '0.0' },
+        status: {
+          mode: 'Drying Mode', weatherStatus: 'Early Warning', weatherClass: 'badge-amber',
+          recommendation: 'Cover crops immediately.', lastAlert: '09:30 AM'
+        },
+        risk: 4,
+        stability: {
+          pressure: { reading: '1006.4 hPa', condition: 'Rapid Decrease', cls: 'cond-warn' },
+          humidity: { reading: '84%', condition: 'Rapid Increase', cls: 'cond-warn' },
+          wind: { reading: '17.6 km/h', condition: 'Increasing', cls: 'cond-warn' },
+          windDir: { reading: 'NW', condition: 'Changed', cls: 'cond-warn' },
+          temp: { reading: '28.9°C', condition: 'Slight Decrease', cls: 'cond-warn' },
+          rainfall: { reading: '0.0 mm', condition: 'None', cls: 'cond-stable' }
+        },
+        liveTable: [
+          { time: '09:30 AM', wind: '17.6', dir: 'NW', temp: '28.9', hum: 84, pres: '1006.4', rain: '0.0', status: 'Early Warning', chip: 'chip-warn' },
+          { time: '09:25 AM', wind: '16.8', dir: 'NW', temp: '29.3', hum: 82, pres: '1007.0', rain: '0.0', status: 'Early Warning', chip: 'chip-warn' },
+          { time: '09:20 AM', wind: '15.2', dir: 'NW', temp: '29.8', hum: 79, pres: '1008.1', rain: '0.0', status: 'Early Warning', chip: 'chip-warn' },
+          { time: '09:15 AM', wind: '12.6', dir: 'ENE', temp: '30.4', hum: 74, pres: '1009.2', rain: '0.0', status: 'Good Weather', chip: 'chip-good' },
+          { time: '09:10 AM', wind: '9.8', dir: 'E', temp: '31.2', hum: 68, pres: '1010.5', rain: '0.0', status: 'Good Weather', chip: 'chip-good' }
+        ],
+        alerts: [
+          { time: '09:33 AM', type: 'Response Acknowledged', sev: 'System', sevClass: 'chip-system', msg: 'Field personnel acknowledged the warning and confirmed that protective measures have been taken.', action: 'Continue monitoring weather conditions.' },
+          { time: '09:30 AM', type: 'Early Warning', sev: 'Warning', sevClass: 'chip-warn', msg: 'Rapid changes in weather parameters indicate possible rainfall.', action: 'Cover crops immediately.' },
+          { time: '08:05 AM', type: 'Drying Mode Activated', sev: 'System', sevClass: 'chip-system', msg: 'Drying Mode activated by the farmer.', action: 'Weather monitoring and SMS alerts are now active.' },
+          { time: '08:00 AM', type: 'Good Weather', sev: 'Normal', sevClass: 'chip-normal', msg: 'Weather conditions are favorable for crop drying.', action: 'Continue drying operations.' }
+        ]
+      },
+      3: {
+        cards: { rainProb: 96, wind: '22.3', windDir: 'NW', temp: '27.1', humidity: 95, pressure: '1003.2', rainGauge: '4.6' },
+        status: {
+          mode: 'Drying Mode', weatherStatus: 'Rain Detected', weatherClass: 'badge-red',
+          recommendation: 'Keep crops protected until weather improves.', lastAlert: '09:40 AM'
+        },
+        risk: 5,
+        stability: {
+          pressure: { reading: '1003.2 hPa', condition: 'Rapid Decrease', cls: 'cond-crit' },
+          humidity: { reading: '95%', condition: 'Very High', cls: 'cond-crit' },
+          wind: { reading: '22.3 km/h', condition: 'Strong', cls: 'cond-crit' },
+          windDir: { reading: 'NW', condition: 'Changed', cls: 'cond-warn' },
+          temp: { reading: '27.1°C', condition: 'Decreasing', cls: 'cond-warn' },
+          rainfall: { reading: '4.6 mm', condition: 'Detected', cls: 'cond-crit' }
+        },
+        liveTable: [
+          { time: '09:50 AM', wind: '20.9', dir: 'NW', temp: '26.8', hum: 97, pres: '1002.6', rain: '7.4', status: 'Rain Detected', chip: 'chip-crit' },
+          { time: '09:45 AM', wind: '21.8', dir: 'NW', temp: '26.9', hum: 96, pres: '1002.9', rain: '6.1', status: 'Rain Detected', chip: 'chip-crit' },
+          { time: '09:40 AM', wind: '22.3', dir: 'NW', temp: '27.1', hum: 95, pres: '1003.2', rain: '4.6', status: 'Rain Detected', chip: 'chip-crit' },
+          { time: '09:35 AM', wind: '19.5', dir: 'NW', temp: '28.2', hum: 89, pres: '1005.1', rain: '0.0', status: 'Early Warning', chip: 'chip-warn' },
+          { time: '09:30 AM', wind: '17.6', dir: 'NW', temp: '28.9', hum: 84, pres: '1006.4', rain: '0.0', status: 'Early Warning', chip: 'chip-warn' }
+        ],
+        alerts: [
+          { time: '09:40 AM', type: 'Rain Detected', sev: 'Critical', sevClass: 'chip-crit', msg: 'Rainfall detected by the weather station. Crops should remain protected until weather conditions improve.', action: 'Keep crops covered and wait for favorable weather.' },
+          { time: '09:33 AM', type: 'Response Acknowledged', sev: 'System', sevClass: 'chip-system', msg: 'Field personnel acknowledged the warning and confirmed that protective measures have been taken.', action: 'Continue monitoring weather conditions.' },
+          { time: '09:30 AM', type: 'Early Warning', sev: 'Warning', sevClass: 'chip-warn', msg: 'Rapid changes in weather parameters indicate possible rainfall.', action: 'Cover crops immediately.' },
+          { time: '08:05 AM', type: 'Drying Mode Activated', sev: 'System', sevClass: 'chip-system', msg: 'Drying Mode activated by the farmer.', action: 'Weather monitoring and SMS alerts are now active.' },
+          { time: '08:00 AM', type: 'Good Weather', sev: 'Normal', sevClass: 'chip-normal', msg: 'Weather conditions are favorable for crop drying.', action: 'Continue drying operations.' }
+        ]
+      }
+    };
+
+    let currentScenario = 1;
+
+    /* ============================================================
+       CONTACTS DATA (independent of weather scenario)
+       ============================================================ */
+    let contactsData = [
+      { name: 'Juan Dela Cruz', phone: '+63 912 345 6789', role: 'Farm Manager', sms: true },
+      { name: 'Maria Santos', phone: '+63 923 456 7890', role: 'Farm Manager', sms: true },
+      { name: 'Ana Rodriguez', phone: '+63 915 678 9012', role: 'Worker', sms: true },
+      { name: 'Ramon Pasion', phone: '+63 917 890 1234', role: 'Worker', sms: true },
+      { name: 'Luis Bautista', phone: '+63 918 234 5678', role: 'Worker', sms: true },
+      { name: 'Cris Torres', phone: '+63 919 345 6780', role: 'Worker', sms: true },
+      { name: 'Pedro Navarro', phone: '+63 921 456 7891', role: 'Worker', sms: false },
+      { name: 'Mark Gomez', phone: '+63 922 567 8901', role: 'Worker', sms: true }
+    ];
+    let editingContactIndex = -1;
+
+    /* ============================================================
+       RENDER: WEATHER CARDS
+       ============================================================ */
+    function cardsHtml(s) {
+      const rainTag = s.cards.rainProb >= 70 ? 'High Chance' : s.cards.rainProb >= 40 ? 'Moderate Chance' : 'Low Chance';
+      const rainTagClass = s.cards.rainProb >= 70 ? 'tag-orange' : s.cards.rainProb >= 40 ? 'tag-amber' : 'tag-green';
+      const rainGaugeTag = parseFloat(s.cards.rainGauge) > 0 ? 'Rain Detected' : 'No Rainfall';
+      const rainGaugeTagClass = parseFloat(s.cards.rainGauge) > 0 ? 'tag-red' : 'tag-green';
+      const cards = [
+        { icon: 'fa-cloud-showers-heavy', ic: 'ic-blue', title: 'Rain Probability', sub: 'Next 3 Hours', value: s.cards.rainProb, unit: '%', tag: rainTag, tagClass: rainTagClass },
+        { icon: 'fa-wind', ic: 'ic-cyan', title: 'Wind Speed & Direction', sub: '', value: s.cards.wind, unit: `km/h  ${s.cards.windDir}`, tag: '', tagClass: '' },
+        { icon: 'fa-temperature-three-quarters', ic: 'ic-red', title: 'Temperature', sub: '', value: s.cards.temp, unit: '°C', tag: '', tagClass: '' },
+        { icon: 'fa-droplet', ic: 'ic-skyblue', title: 'Humidity', sub: '', value: s.cards.humidity, unit: '%', tag: '', tagClass: '' },
+        { icon: 'fa-gauge-high', ic: 'ic-emerald', title: 'Atmospheric Pressure', sub: '', value: s.cards.pressure, unit: 'hPa', tag: '', tagClass: '' },
+        { icon: 'fa-cloud-rain', ic: 'ic-indigo', title: 'Rain Gauge', sub: '', value: s.cards.rainGauge, unit: 'mm', tag: rainGaugeTag, tagClass: rainGaugeTagClass }
+      ];
+      return cards.map(c => `
+      <div class="wcard">
+        <div class="wcard-head"><div class="wcard-icon ${c.ic}"><i class="fa-solid ${c.icon}"></i></div><div><div class="wcard-title">${c.title}</div>${c.sub ? `<div class="wcard-sub">${c.sub}</div>` : ''}</div></div>
+        <div class="wcard-value flash-update">${c.value}<span class="unit">${c.unit}</span></div>
+        ${c.tag ? `<div class="wcard-tag ${c.tagClass}">${c.tag}</div>` : ''}
+      </div>
+    `).join('');
+    }
+
+    /* ============================================================
+       RENDER: SYSTEM STATUS + STABILITY + RISK
+       ============================================================ */
+    function renderStatus(s) {
+      const modeBadge = document.getElementById('currentModeBadge');
+      modeBadge.textContent = s.status.mode;
+      modeBadge.className = 'badge badge-red';
+
+      const weatherBadge = document.getElementById('weatherStatusBadge');
+      weatherBadge.textContent = s.status.weatherStatus;
+      weatherBadge.className = `badge ${s.status.weatherClass}`;
+
+      document.getElementById('recommendationText').textContent = s.status.recommendation;
+      document.getElementById('lastAlertTime').textContent = s.status.lastAlert;
+    }
+
+    function stabilityRowHtml(icon, label, item) {
+      return `<div class="stability-item">
+        <div class="stability-left"><i class="fa-solid ${icon}"></i> ${label}</div>
+        <div class="stability-right"><span class="reading">${item.reading}</span><span class="condition ${item.cls}">${item.condition}</span></div>
+      </div>`;
+    }
+
+    function renderStability(s) {
+      const st = s.stability;
+      document.getElementById('stabilityGrid').innerHTML = [
+        stabilityRowHtml('fa-gauge', 'Atmospheric Pressure', st.pressure),
+        stabilityRowHtml('fa-droplet', 'Humidity', st.humidity),
+        stabilityRowHtml('fa-wind', 'Wind Speed', st.wind),
+        stabilityRowHtml('fa-compass', 'Wind Direction', st.windDir),
+        stabilityRowHtml('fa-temperature-half', 'Temperature', st.temp),
+        stabilityRowHtml('fa-cloud-rain', 'Rainfall', st.rainfall)
+      ].join('');
+    }
+
+    let riskChart;
+    function initRiskChart() {
+      riskChart = new Chart(document.getElementById('riskChart'), {
+        type: 'doughnut',
+        data: { datasets: [{ data: [0, 5], backgroundColor: ['#16a34a', '#e2ebe2'], borderWidth: 0, cutout: '75%' }] },
+        options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+      });
+    }
+
+    function renderRisk(s) {
+      const riskValue = s.risk;
+      const label = riskValue <= 1 ? 'Low Risk' : riskValue <= 3 ? 'Moderate Risk' : riskValue === 4 ? 'High Risk' : 'Critical Risk';
+      const colors = {
+        'Low Risk': '#16a34a', 'Moderate Risk': '#d97706', 'High Risk': '#b45309', 'Critical Risk': '#b91c1c'
+      };
+      document.getElementById('riskValue').innerHTML = `${riskValue}<span style="font-size:16px;color:#5f7a66;">/5</span>`;
+      const tagEl = document.getElementById('riskTag');
+      tagEl.textContent = label;
+      tagEl.className = 'risk-tag' + (label === 'Critical Risk' ? ' risk-critical' : label === 'Low Risk' ? ' risk-low' : '');
+      riskChart.data.datasets[0].data = [riskValue, 5 - riskValue];
+      riskChart.data.datasets[0].backgroundColor = [colors[label], '#e2ebe2'];
+      riskChart.update();
+    }
+
+    /* ============================================================
+       RENDER: ALERTS (newest first, as authored)
+       ============================================================ */
+    function alertsRowHtml(a) {
+      return `<tr><td>${a.time}</td><td>${a.type}</td><td><span class="status-chip ${a.sevClass}">${a.sev}</span></td><td>${a.msg}</td><td>${a.action}</td></tr>`;
+    }
+
+    let alertsFiltered = [];
+    function renderAlerts(s) {
+      alertsFiltered = s.alerts.slice();
+      document.getElementById('dashboardAlertsBody').innerHTML = s.alerts.slice(0, 3).map(alertsRowHtml).join('');
+      applyAlertsFilter();
+    }
+
+    function applyAlertsFilter() {
+      const q = (document.getElementById('alertsSearch').value || '').toLowerCase();
+      const list = alertsFiltered.filter(a => (a.type + ' ' + a.sev + ' ' + a.time).toLowerCase().includes(q));
+      document.getElementById('alertsBody').innerHTML = list.map(alertsRowHtml).join('') ||
+        `<tr><td colspan="5" style="text-align:center;color:#5f7a66;">No matching alerts found.</td></tr>`;
+      document.getElementById('alertsCount').textContent = list.length;
+      document.getElementById('alertsTotal').textContent = alertsFiltered.length;
+    }
+    document.getElementById('alertsSearch').addEventListener('input', applyAlertsFilter);
+
+    /* ============================================================
+       RENDER: LIVE WEATHER TABLE (newest first, as authored)
+       ============================================================ */
+    function liveRowHtml(r) {
+      return `<tr><td>${r.time}</td><td>${r.wind}</td><td>${r.dir}</td><td>${r.temp}</td><td>${r.hum}</td><td>${r.pres}</td><td>${r.rain}</td><td><span class="status-chip ${r.chip}">${r.status}</span></td></tr>`;
+    }
+
+    let liveFiltered = [];
+    function renderLiveTable(s) {
+      liveFiltered = s.liveTable.slice();
+      applyLiveFilter();
+    }
+    function applyLiveFilter() {
+      const q = (document.getElementById('liveSearch').value || '').toLowerCase();
+      const list = liveFiltered.filter(r => Object.values(r).join(' ').toLowerCase().includes(q));
+      document.getElementById('liveWeatherBody').innerHTML = list.map(liveRowHtml).join('') ||
+        `<tr><td colspan="8" style="text-align:center;color:#5f7a66;">No matching records found.</td></tr>`;
+      document.getElementById('livePgInfo').textContent = `Showing ${list.length} of ${liveFiltered.length} records`;
+    }
+    document.getElementById('liveSearch').addEventListener('input', applyLiveFilter);
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const headers = ['Time', 'Wind Speed (km/h)', 'Wind Direction', 'Temperature (C)', 'Humidity (%)', 'Pressure (hPa)', 'Rainfall (mm)', 'Weather Status'];
+      const rows = liveFiltered.map(r => [r.time, r.wind, r.dir, r.temp, r.hum, r.pres, r.rain, r.status]);
+      let csv = headers.join(',') + '\n' + rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'croprotech_live_weather.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`${liveFiltered.length} records exported to CSV.`, 'success', 'Export complete');
+    });
+
+    document.getElementById('viewAllTrends').addEventListener('click', () => goToPage('live-weather'));
+
+    /* ============================================================
+       CHARTS (driven by scenario table data, oldest -> newest)
+       ============================================================ */
+    Chart.defaults.font.family = "'Poppins', sans-serif";
+    Chart.defaults.font.size = 10;
+
+    function hexToRGBA(hex, alpha) {
+      const c = hex.replace('#', '');
+      const r = parseInt(c.substring(0, 2), 16), g = parseInt(c.substring(2, 4), 16), b = parseInt(c.substring(4, 6), 16);
+      return `rgba(${r},${g},${b},${alpha})`;
+    }
+
+    function sparkline(ctx, data, color, labels) {
+      return new Chart(ctx, {
+        type: 'line',
+        data: { labels: labels, datasets: [{ data: data, borderColor: color, borderWidth: 2.2, tension: .4, pointRadius: 0, fill: true, backgroundColor: hexToRGBA(color, 0.12) }] },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          plugins: { legend: { display: false }, tooltip: { enabled: true } },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+            y: { grid: { color: '#eef3ee' }, ticks: { color: '#9ca3af' } }
+          }
+        }
+      });
+    }
+
+    let dashTempChart, dashHumChart, dashWindChart, dashPressureChart;
+    let liveTempChart, liveHumChart, liveWindChart, livePressureChart;
+
+    function initCharts(s) {
+      const chrono = s.liveTable.slice().reverse();
+      const labels = chrono.map(r => r.time);
+      const temp = chrono.map(r => parseFloat(r.temp));
+      const hum = chrono.map(r => parseFloat(r.hum));
+      const wind = chrono.map(r => parseFloat(r.wind));
+      const pres = chrono.map(r => parseFloat(r.pres));
+
+      dashTempChart = sparkline(document.getElementById('dashTemp'), temp, '#b91c1c', labels);
+      dashHumChart = sparkline(document.getElementById('dashHum'), hum, '#1d4ed8', labels);
+      dashWindChart = sparkline(document.getElementById('dashWind'), wind, '#1f6e3b', labels);
+      dashPressureChart = sparkline(document.getElementById('dashPressure'), pres, '#7c3aed', labels);
+
+      liveTempChart = sparkline(document.getElementById('liveTemp'), temp, '#b91c1c', labels);
+      liveHumChart = sparkline(document.getElementById('liveHum'), hum, '#1d4ed8', labels);
+      liveWindChart = sparkline(document.getElementById('liveWind'), wind, '#1f6e3b', labels);
+      livePressureChart = sparkline(document.getElementById('livePressure'), pres, '#7c3aed', labels);
+    }
+
+    function updateCharts(s) {
+      const chrono = s.liveTable.slice().reverse();
+      const labels = chrono.map(r => r.time);
+      const sets = [
+        [dashTempChart, liveTempChart, chrono.map(r => parseFloat(r.temp))],
+        [dashHumChart, liveHumChart, chrono.map(r => parseFloat(r.hum))],
+        [dashWindChart, liveWindChart, chrono.map(r => parseFloat(r.wind))],
+        [dashPressureChart, livePressureChart, chrono.map(r => parseFloat(r.pres))]
+      ];
+      sets.forEach(([dashChart, liveChart, data]) => {
+        dashChart.data.labels = labels; dashChart.data.datasets[0].data = data; dashChart.update();
+        liveChart.data.labels = labels; liveChart.data.datasets[0].data = data; liveChart.update();
+      });
+    }
+
+    /* ============================================================
+       APPLY SCENARIO — updates Dashboard, Live Weather, Alerts
+       synchronized, instantly, no page reload
+       ============================================================ */
+    function applyScenario(id, opts = {}) {
+      currentScenario = id;
+      const s = scenarios[id];
+
+      document.getElementById('cardsRowDashboard').innerHTML = cardsHtml(s);
+      document.getElementById('cardsRowLive').innerHTML = cardsHtml(s);
+      renderStatus(s);
+      renderStability(s);
+      renderRisk(s);
+      renderAlerts(s);
+      renderLiveTable(s);
+
+      if (opts.initial) {
+        initCharts(s);
+      } else {
+        updateCharts(s);
+      }
+
+      document.querySelectorAll('.wcard-value').forEach(el => {
+        el.classList.remove('flash-update');
+        void el.offsetWidth;
+        el.classList.add('flash-update');
+      });
+    }
+
+    document.getElementById('scenarioSelect').addEventListener('change', (e) => {
+      const id = parseInt(e.target.value);
+      applyScenario(id);
+      showToast(`Now showing ${scenarios[id].status.weatherStatus} conditions across all pages.`, 'info', 'Scenario switched');
+    });
+
+    /* ============================================================
+       CONTACT MANAGEMENT
+       ============================================================ */
+    function initials(name) { return name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase(); }
+
+    function renderContacts(list) {
+      document.getElementById('contactsBody').innerHTML = list.map((c, i) => `
+      <tr>
+        <td class="contact-name"><span class="avatar">${initials(c.name)}</span>${c.name}</td>
+        <td>${c.phone}</td>
+        <td>${c.role}</td>
+        <td><button class="toggle ${c.sms ? 'on' : ''}" data-index="${i}" onclick="toggleSms(${i})"></button></td>
+        <td>
+          <button class="icon-btn" onclick="editContact(${i})"><i class="fa-solid fa-pen"></i></button>
+          <button class="icon-btn danger" onclick="deleteContact(${i})"><i class="fa-solid fa-trash"></i></button>
+        </td>
+      </tr>
+    `).join('');
+      document.getElementById('contactsPgInfo').textContent = `Showing ${list.length} of ${contactsData.length} contacts`;
+    }
+    renderContacts(contactsData);
+
+    document.getElementById('contactSearch').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(q));
+      renderContacts(filtered);
+    });
+
+    window.toggleSms = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) : contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        contactsData[actualIndex].sms = !contactsData[actualIndex].sms;
+        renderContacts(filtered);
+        const c = contactsData[actualIndex];
+        showToast(`SMS alerts ${c.sms ? 'enabled' : 'disabled'} for ${c.name}.`, 'info', 'SMS Alert');
+      }
+    };
+
+    window.deleteContact = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) : contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        const name = contactsData[actualIndex].name;
+        showConfirm(`This will remove "${name}" from your alert contacts.`, () => {
+          contactsData.splice(actualIndex, 1);
+          const newFiltered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) : contactsData;
+          renderContacts(newFiltered);
+          showToast(`${name} was removed from contacts.`, 'success', 'Contact deleted');
+        }, { title: 'Delete contact?', okText: 'Delete' });
+      }
+    };
+
+    window.editContact = function (index) {
+      const searchTerm = document.getElementById('contactSearch').value.toLowerCase();
+      const filtered = searchTerm ? contactsData.filter(c => (c.name + c.phone).toLowerCase().includes(searchTerm)) : contactsData;
+      const actualIndex = contactsData.indexOf(filtered[index]);
+      if (actualIndex !== -1) {
+        editingContactIndex = actualIndex;
+        const contact = contactsData[actualIndex];
+        document.getElementById('modalTitle').textContent = 'Edit Contact';
+        document.getElementById('modalSub').textContent = 'Update the contact details below.';
+        document.getElementById('contactName').value = contact.name;
+        document.getElementById('contactPhone').value = contact.phone;
+        document.getElementById('contactRole').value = contact.role;
+        document.getElementById('contactSms').checked = contact.sms;
+        document.getElementById('contactModal').classList.add('active');
+      }
+    };
+
+    document.getElementById('addContactBtn').addEventListener('click', () => {
+      editingContactIndex = -1;
+      document.getElementById('modalTitle').textContent = 'Add Contact';
+      document.getElementById('modalSub').textContent = 'Fill in the details below.';
+      document.getElementById('contactName').value = '';
+      document.getElementById('contactPhone').value = '';
+      document.getElementById('contactRole').value = 'Worker';
+      document.getElementById('contactSms').checked = true;
+      document.getElementById('contactModal').classList.add('active');
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      document.getElementById('contactModal').classList.remove('active');
+    });
+
+    document.getElementById('contactForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('contactName').value.trim();
+      const phone = document.getElementById('contactPhone').value.trim();
+      const role = document.getElementById('contactRole').value;
+      const sms = document.getElementById('contactSms').checked;
+
+      if (!name || !phone) {
+        showToast('Please fill in both name and phone number.', 'error', 'Missing info');
+        return;
+      }
+
+      if (editingContactIndex === -1) {
+        contactsData.push({ name, phone, role, sms });
+        showToast(`${name} was added to your contacts.`, 'success', 'Contact saved');
+      } else {
+        contactsData[editingContactIndex] = { name, phone, role, sms };
+        editingContactIndex = -1;
+        showToast(`${name}'s details were updated.`, 'success', 'Contact saved');
+      }
+
+      document.getElementById('contactModal').classList.remove('active');
+      renderContacts(contactsData);
+    });
+
+    document.getElementById('contactModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) document.getElementById('contactModal').classList.remove('active');
+    });
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    const navItems = document.querySelectorAll('.nav-item[data-page]');
+    const pages = document.querySelectorAll('.page');
+    const pageMeta = {
+      'dashboard': { title: 'Dashboard', sub: 'Real-time drying field overview' },
+      'live-weather': { title: 'Live Weather', sub: 'Sensor readings from the drying field unit' },
+      'alerts': { title: 'Alerts', sub: 'View all system alerts and notifications' },
+      'contact': { title: 'Contact Management', sub: 'Manage contact persons who will receive system alerts and notifications.' }
+    };
+
+    function goToPage(name) {
+      navItems.forEach(n => n.classList.toggle('active', n.dataset.page === name));
+      pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+      document.getElementById('pageTitle').textContent = pageMeta[name].title;
+      document.getElementById('pageSubtitle').textContent = pageMeta[name].sub;
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('show');
+      document.getElementById('simPill').style.display = (name === 'contact') ? 'none' : 'flex';
+      const active = document.getElementById('page-' + name);
+      if (active) {
+        active.style.animation = 'none';
+        void active.offsetWidth;
+        active.style.animation = '';
+      }
+    }
+
+    navItems.forEach(item => {
+      item.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToPage(item.dataset.page);
+      });
+    });
+
+    document.querySelectorAll('[data-goto]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        goToPage(el.dataset.goto);
+      });
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    document.getElementById('hamburgerBtn').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('show');
+    });
+    overlay.addEventListener('click', () => {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('show');
+    });
+
+    /* ============================================================
+       CLOCK (date/time display only — no automatic weather updates)
+       ============================================================ */
+    function updateClock() {
+      const now = new Date();
+      const dateOpts = { year: 'numeric', month: 'long', day: 'numeric' };
+      document.getElementById('dateNow').textContent = now.toLocaleDateString('en-US', dateOpts);
+      document.getElementById('timeNow').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    /* ============================================================
+       INIT
+       ============================================================ */
+    initRiskChart();
+    applyScenario(1, { initial: true });
+  </script>
+</body>
+
+</html>
