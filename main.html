@@ -138,6 +138,10 @@
       color: #fff;
     }
 
+    .nav-item.hidden-role {
+      display: none !important;
+    }
+
     .sidebar-footer {
       margin-top: auto;
     }
@@ -1623,7 +1627,7 @@
         <li><a class="nav-item active" data-page="dashboard"><i class="fa-solid fa-table-cells"></i> Dashboard</a></li>
         <li><a class="nav-item" data-page="live-weather"><i class="fa-solid fa-cloud-sun"></i> Live Weather</a></li>
         <li><a class="nav-item" data-page="alerts"><i class="fa-solid fa-triangle-exclamation"></i> Alerts</a></li>
-        <li><a class="nav-item" data-page="contact"><i class="fa-solid fa-address-book"></i> Contact
+        <li><a class="nav-item" data-page="contact" id="contactNavItem"><i class="fa-solid fa-address-book"></i> Contact
             Management</a></li>
       </ul>
       <div class="sidebar-footer">
@@ -1932,10 +1936,19 @@
 
   <script>
     /* ============================================================
-       USER (Farm Manager view only)
+       ROLE CHECK — only Farm Manager gets Contact Management
        ============================================================ */
+    const storedRole = sessionStorage.getItem('croprotech_role') || 'farmer';
+    const isManager = storedRole === 'manager';
+
+    const contactNav = document.getElementById('contactNavItem');
+    if (!isManager) {
+      contactNav.classList.add('hidden-role');
+    }
+
     document.getElementById('logoutBtn').addEventListener('click', (e) => {
       e.preventDefault();
+      sessionStorage.removeItem('croprotech_role');
       window.location.href = 'index.html';
     });
 
@@ -2479,6 +2492,9 @@
     };
 
     function goToPage(name) {
+      if (name === 'contact' && !isManager) {
+        name = 'dashboard';
+      }
       navItems.forEach(n => n.classList.toggle('active', n.dataset.page === name));
       pages.forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
       document.getElementById('pageTitle').textContent = pageMeta[name].title;
@@ -2497,6 +2513,7 @@
     navItems.forEach(item => {
       item.addEventListener('click', (e) => {
         e.preventDefault();
+        if (item.classList.contains('hidden-role')) return;
         goToPage(item.dataset.page);
       });
     });
