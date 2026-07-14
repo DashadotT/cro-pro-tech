@@ -739,6 +739,18 @@
       background: #1f6e3b;
     }
 
+    #sensorMap .leaflet-control-zoom {
+      border: none;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+    }
+
+    #sensorMap .leaflet-control-zoom a {
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      font-size: 13px;
+    }
+
     .section-head {
       display: flex;
       align-items: center;
@@ -2644,6 +2656,8 @@
         attributionControl: false,
         scrollWheelZoom: false
       }).setView(midpoint, 17);
+
+      L.control.zoom({ position: 'topright' }).addTo(map);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19
