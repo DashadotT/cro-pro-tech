@@ -9,7 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <style>
     * {
       margin: 0;
@@ -428,7 +430,7 @@
 
     .status-row {
       display: grid;
-      grid-template-columns: 1.4fr 1.2fr .9fr;
+      grid-template-columns: 1.2fr 1.05fr .8fr 1fr;
       gap: 16px;
       margin-bottom: 22px;
     }
@@ -667,6 +669,74 @@
     .risk-tag.risk-low {
       background: #dcfce7;
       color: #16a34a;
+    }
+
+    .map-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sensor-map {
+      width: 100%;
+      height: 150px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #dce6dc;
+      background: #eef4ee;
+    }
+
+    .map-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .map-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #2d4a34;
+    }
+
+    .map-legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 3px currentColor;
+    }
+
+    .map-legend-dot.sensor {
+      background: #2563eb;
+      color: #2563eb;
+    }
+
+    .map-legend-dot.master {
+      background: #1f6e3b;
+      color: #1f6e3b;
+    }
+
+    .leaflet-sensor-icon,
+    .leaflet-master-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      color: #fff;
+      font-size: 12px;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 0, .25);
+    }
+
+    .leaflet-sensor-icon {
+      background: #2563eb;
+    }
+
+    .leaflet-master-icon {
+      background: #1f6e3b;
     }
 
     .section-head {
@@ -1108,7 +1178,8 @@
         grid-template-columns: 1fr 1fr;
       }
 
-      .status-row .panel:nth-child(3) {
+      .status-row .panel:nth-child(3),
+      .status-row .panel:nth-child(4) {
         grid-column: span 2;
       }
     }
@@ -1142,7 +1213,8 @@
         grid-template-columns: 1fr;
       }
 
-      .status-row .panel:nth-child(3) {
+      .status-row .panel:nth-child(3),
+      .status-row .panel:nth-child(4) {
         grid-column: span 1;
       }
 
@@ -1696,6 +1768,14 @@
                         style="font-size:16px;color:#5f7a66;">/5</span></span><span class="lbl">Indicators</span></div>
                 </div>
                 <div class="risk-tag" id="riskTag">Low Risk</div>
+              </div>
+            </div>
+            <div class="panel map-panel">
+              <div class="panel-title" style="text-align:center;justify-content:center;">Sensor Map</div>
+              <div class="sensor-map" id="sensorMap"></div>
+              <div class="map-legend">
+                <div class="map-legend-item"><span class="map-legend-dot sensor"></span> Sensor Node</div>
+                <div class="map-legend-item"><span class="map-legend-dot master"></span> Master Node (Home Device)</div>
               </div>
             </div>
           </div>
@@ -2549,9 +2629,55 @@
     setInterval(updateClock, 30000);
 
     /* ============================================================
+       SENSOR MAP — Sensor Node & Master Node (home device)
+       ============================================================ */
+    function initSensorMap() {
+      const sensorCoords = [8.413244, 124.859457];
+      const masterCoords = [8.412716, 124.859160];
+      const midpoint = [
+        (sensorCoords[0] + masterCoords[0]) / 2,
+        (sensorCoords[1] + masterCoords[1]) / 2
+      ];
+
+      const map = L.map('sensorMap', {
+        zoomControl: false,
+        attributionControl: false,
+        scrollWheelZoom: false
+      }).setView(midpoint, 17);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19
+      }).addTo(map);
+
+      const sensorIcon = L.divIcon({
+        className: '',
+        html: '<div class="leaflet-sensor-icon"><i class="fa-solid fa-microchip"></i></div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+      const masterIcon = L.divIcon({
+        className: '',
+        html: '<div class="leaflet-master-icon"><i class="fa-solid fa-house-signal"></i></div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+
+      L.marker(sensorCoords, { icon: sensorIcon }).addTo(map).bindPopup('Sensor Node');
+      L.marker(masterCoords, { icon: masterIcon }).addTo(map).bindPopup('Master Node (Home Device)');
+
+      L.polyline([sensorCoords, masterCoords], { color: '#5f7a66', weight: 2, dashArray: '4,5' }).addTo(map);
+
+      const bounds = L.latLngBounds([sensorCoords, masterCoords]);
+      map.fitBounds(bounds, { padding: [30, 30], maxZoom: 18 });
+
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+
+    /* ============================================================
        INIT
        ============================================================ */
     initRiskChart();
+    initSensorMap();
     applyScenario(1, { initial: true });
   </script>
 </body>
